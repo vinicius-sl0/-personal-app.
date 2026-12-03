@@ -23,7 +23,10 @@ Zod + React Hook Form · Vercel (no ar desde 2026-09-26, plano Hobby, publica so
 na `main`). Na Vercel: as 3 variáveis do `.env.example` + `APP_URL` = domínio fixo `*.vercel.app`
 (nunca o endereço de publicação com código no meio). No Supabase → Authentication → URL
 Configuration: Site URL = domínio fixo; Redirect URLs com `/auth/confirm` do domínio fixo e do
-localhost. Mudou o domínio? Atualize os dois lugares. Não convidar alunos reais antes dos
+localhost. Mudou o domínio? Atualize os dois lugares. Links enviados por fora (convite do aluno, e-mail de
+"Esqueci minha senha") vêm de `getSiteUrl()` em `lib/invite.ts`: se o `APP_URL` apontar para localhost
+mas o app estiver na Vercel, usa `VERCEL_PROJECT_PRODUCTION_URL` (variável automática da Vercel) —
+corrigido em 2026-12-03 porque o convite saía com "localhost". Não convidar alunos reais antes dos
 Termos/Política definitivos.
 
 ## Onde as coisas estão

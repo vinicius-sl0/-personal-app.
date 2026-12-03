@@ -12,9 +12,19 @@ function generateToken() {
   return randomBytes(32).toString("base64url");
 }
 
+const isLocal = (url: string) => /\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/i.test(url);
+
+// Endereço do site para links enviados por fora (convite do aluno, e-mail de "Esqueci minha senha").
+// Ordem: APP_URL → endereço oficial informado pela Vercel → endereço de quem fez o pedido.
+// Proteção: se o APP_URL aponta para o PC (localhost) mas o app está rodando na Vercel, usa o
+// endereço oficial do site — assim um APP_URL errado na Vercel nunca gera link "localhost".
 export async function getSiteUrl() {
-  const fromEnv = process.env.APP_URL;
-  if (fromEnv) return fromEnv.replace(/\/$/, "");
+  const fromEnv = process.env.APP_URL?.replace(/\/$/, "");
+  if (fromEnv && !isLocal(fromEnv)) return fromEnv;
+  // Domínio de produção do projeto (variável automática da Vercel, sem "https://").
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (process.env.VERCEL && production) return `https://${production.replace(/\/$/, "")}`;
+  if (fromEnv) return fromEnv;
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const proto = h.get("x-forwarded-proto") ?? "http";
