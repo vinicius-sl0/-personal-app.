@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -77,9 +78,14 @@ export async function createExercise(
   const d = parsed.data;
 
   const supabase = await createClient();
-  const { data: exercise, error } = await supabase
+  // O id é gerado aqui e o INSERT vai SEM ".select()": a regra de leitura de exercises
+  // (can_view_exercise) busca o exercício pelo id e ainda não enxerga a linha recém-criada,
+  // então pedir a linha de volta fazia o banco recusar com "violates row-level security policy".
+  const exercise = { id: randomUUID() };
+  const { error } = await supabase
     .from("exercises")
     .insert({
+      id: exercise.id,
       owner_id: profile.id,
       name: d.name,
       instructions: d.instructions || null,
@@ -87,13 +93,11 @@ export async function createExercise(
       equipment_id: d.equipment_id || null,
       difficulty: d.difficulty,
       kcal_per_min: d.kcal_per_min,
-    })
-    .select("id")
-    .single();
+    });
 
-  if (error || !exercise) {
-    if (error?.code === "23505") return { error: "Já existe um exercício com este nome." };
-    console.error("createExercise:", error?.message);
+  if (error) {
+    if (error.code === "23505") return { error: "Já existe um exercício com este nome." };
+    console.error("createExercise:", error.message);
     return { error: "Não foi possível cadastrar o exercício. Tente novamente." };
   }
 
@@ -200,11 +204,13 @@ export async function duplicateExercise(formData: FormData) {
     .maybeSingle();
   if (!original) return;
 
-  const { data: created } = await supabase
+  // Mesmo cuidado do createExercise: id gerado aqui, INSERT sem ".select()".
+  const newId = randomUUID();
+  const { error: dupError } = await supabase
     .from("exercises")
-    .insert({ ...original, owner_id: profile.id, name: `${original.name} (cópia)` })
-    .select("id")
-    .single();
+    .insert({ ...original, id: newId, owner_id: profile.id, name: `${original.name} (cópia)` });
+  if (dupError) console.error("duplicateExercise:", dupError.message);
+  const created = dupError ? null : { id: newId };
 
   const { data: secondary } = await supabase
     .from("exercise_muscle_groups")
