@@ -182,7 +182,8 @@ rodar comandos locais aplica no banco.
   `set_logs` do período (paginado). Gráfico de barras Recharts (laranja principal / azul
   secundário, cores validadas com a skill dataviz). "Resumo do treino" no editor de ficha.
 - Calorias estimadas (só na visão Realizado; `lib/calories.ts`): `exercises.kcal_per_min`
-  (opcional, em branco nos 160 importados — o app não inventa valor). Tempo do exercício =
+  (opcional; o app não inventa valor — em 2026-12-03 os exercícios em branco receberam valores
+  padrão por grupo/equipamento pelo script 13 `13_calorias_padrao.sql`, já aplicado). Tempo do exercício =
   duração check-in→check-out × (séries dele ÷ séries da sessão); kcal = tempo × kcal/min.
   Sessão sem check-out e exercício sem kcal/min ficam fora, com aviso. Sempre exibido com "≈" e
   "Aproximação, não é medição".
