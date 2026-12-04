@@ -228,7 +228,7 @@ rodar comandos locais aplica no banco.
   para o pré-carregamento não marcar como lido sozinho. Lembrete agendado de feedback
   (agora existe: ver Feedback semanal). Avisos com o app fechado: ver "Avisos no celular" abaixo.
 - Banco de dados completo (33 tabelas), RLS em 100% das tabelas, 08_testes_permissoes.sql com
-  208 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003, 20261012000001 e 20261203000001; se a trava de exclusão do Storage não puder ser liberada, são 195) (isolamento entre alunos, entre Personal e aluno, consentimento
+  209 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003, 20261012000001 e 20261203000001; se a trava de exclusão do Storage não puder ser liberada, são 207) (isolamento entre alunos, entre Personal e aluno, consentimento
   controlando acesso a fotos, etc.). **Rode o 08 de novo sempre que alterar RLS ou triggers.**
 
 ## Pendentes do escopo original

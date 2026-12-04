@@ -122,7 +122,7 @@
     -- chat
     v_conv_a uuid; v_conv_b uuid; v_conv_c uuid; v_conv_d uuid;
     v_msg_a uuid;
-    v_goal uuid := gen_random_uuid();
+    v_goal uuid;
     v_week date := date_trunc('week', current_date)::date;
   begin
     perform set_config('test.orig_role', current_user, true);
@@ -1235,9 +1235,15 @@
       if to_regclass('public.student_goals') is null then
         v_res := v_res || pg_temp.r(true, 'Metas: testes PULADOS (rode a migração 20261203000001_metas.sql)');
       else
+        -- (o id é gerado pelo banco: ninguém tem permissão de escolher o id da meta)
         v_tmp := pg_temp.run_as(v_p1, format(
-          $q$insert into public.student_goals (id, student_id, personal_id, kind, title, target_value) values (%L, %L, %L, 'frequencia', 'Treinar 4x', 4)$q$, v_goal, v_sa, v_p1));
+          $q$insert into public.student_goals (student_id, personal_id, kind, title, target_value) values (%L, %L, 'frequencia', 'Treinar 4x', 4)$q$, v_sa, v_p1));
         v_res := v_res || pg_temp.r(v_tmp is null, 'Metas: Personal cria meta para o próprio aluno', v_tmp);
+        select id into v_goal from public.student_goals where student_id = v_sa and title = 'Treinar 4x';
+
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.student_goals (id, student_id, personal_id, kind, title, target_value) values (gen_random_uuid(), %L, %L, 'manual', 'Com id', 1)$q$, v_sa, v_p1));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Metas: ninguém escolhe o id da meta', v_tmp);
 
         select * into v_r from pg_temp.exec_as(v_ua, format($q$select count(*) from public.student_goals where id = %L$q$, v_goal));
         v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Metas: aluno vê a própria meta', coalesce(v_r.err, 'visto=' || v_r.n));
