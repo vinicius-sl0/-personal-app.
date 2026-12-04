@@ -435,7 +435,10 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   `public/` (que é PÚBLICO) e gera os ícones a partir de `material/logo-icone.png`. Arquivos
   recebidos do Personal ficam em `material/originais/`; as cópias editadas (criança ao fundo da
   foto desfocada; rosto cortado no "depois") ficam em `material/` com os nomes esperados. Nunca
-  colocar foto direto em `public/`.
+  colocar foto direto em `public/`. **Fotos novas dos resultados 1 e 2 (2026-12-04)**: o usuário confirmou
+  autorização de imagem COM rosto e pediu para NÃO cortar o rosto; só terceiros sem autorização são
+  desfocados (pessoa ao fundo do resultado 1) e restos de print (ícone no "antes" 2). Originais sem edição em
+  `material/originais/resultados-2026-12-04/`.
 - Toda escrita ao banco passa por Zod no servidor, mesmo já existindo RLS (defesa em camadas).
 - Ao adicionar coluna/tabela nova, gere uma migração numerada (`YYYYMMDDNNNNNN_nome.sql`) em
   vez de pedir para editar tabelas direto pelo painel do Supabase.
