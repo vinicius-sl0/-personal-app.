@@ -31,6 +31,8 @@ import BodyProgress from "@/components/training/body-progress";
 import RecentSessions from "@/components/training/recent-sessions";
 import LoadProgress from "@/components/training/load-progress";
 import WorkoutSplit from "@/components/training/workout-split";
+import GoalsCard from "@/components/training/goals-card";
+import { loadGoals } from "@/lib/goals-data";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 
 export const metadata = { title: "Aluno" };
@@ -61,12 +63,13 @@ export default async function AlunoDetalhePage({ params }: { params: Promise<{ i
   if (!student) notFound();
 
   const weekStart = currentWeekStart();
-  const [{ data: plans, error }, { data: lastAssessment }, { data: feedback }, overview, seriesRes] = await Promise.all([
+  const [{ data: plans, error }, { data: lastAssessment }, { data: feedback }, overview, seriesRes, goalsRes] = await Promise.all([
     supabase.from("workout_plans").select("id, name, status, created_at, workouts(count)").eq("student_id", id).eq("is_template", false).order("created_at", { ascending: false }),
     supabase.from("assessments").select("assessed_at").eq("student_id", id).order("assessed_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("weekly_checkins").select("id, replied_at").eq("student_id", id).eq("week_start", weekStart).maybeSingle(),
     loadTrainingOverview(supabase, student),
     loadSeries(supabase, id),
+    loadGoals(supabase, id, { activeOnly: true }),
   ]);
   const bodySeries = pickBodySeries(seriesRes.series);
   const st = STATUS[student.status];
@@ -121,6 +124,11 @@ export default async function AlunoDetalhePage({ params }: { params: Promise<{ i
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
         <RecentSessions sessions={overview.recent} />
         <div className="grid gap-4">
+          <GoalsCard
+            goals={goalsRes.goals}
+            manageHref={`/personal/alunos/${id}/metas`}
+            emptyText={goalsRes.error ? `Não foi possível carregar as metas: ${goalsRes.error}` : "Nenhuma meta ainda. Crie metas com barra de progresso para o aluno acompanhar."}
+          />
           <LoadProgress loads={overview.loads} />
           <Card>
             <CardHeader icon={<Dumbbell className="size-4" />} title="Divisão dos treinos" description="Concluídos nos últimos 30 dias" />

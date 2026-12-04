@@ -228,7 +228,7 @@ rodar comandos locais aplica no banco.
   para o pré-carregamento não marcar como lido sozinho. Lembrete agendado de feedback
   (agora existe: ver Feedback semanal). Avisos com o app fechado: ver "Avisos no celular" abaixo.
 - Banco de dados completo (33 tabelas), RLS em 100% das tabelas, 08_testes_permissoes.sql com
-  197 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003 e 20261012000001; se a trava de exclusão do Storage não puder ser liberada, são 195) (isolamento entre alunos, entre Personal e aluno, consentimento
+  208 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003, 20261012000001 e 20261203000001; se a trava de exclusão do Storage não puder ser liberada, são 195) (isolamento entre alunos, entre Personal e aluno, consentimento
   controlando acesso a fotos, etc.). **Rode o 08 de novo sempre que alterar RLS ou triggers.**
 
 ## Pendentes do escopo original
@@ -381,7 +381,17 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   recent-sessions, load-progress, workout-split), usados no Início do aluno e no perfil do aluno do Personal
   (decisão do usuário: os dois veem, inclusive a evolução de carga). Etiquetas de grupo muscular NEUTRAS
   (decisão: sem cor por grupo). Animação `animate-grow` em `globals.css` (só com movimento liberado).
-  Metas e notas da referência NÃO foram feitas (exigiriam tabela nova).
+  Notas da referência NÃO foram feitas.
+- **Metas do aluno (2026-12-03, migração 20261203000001_metas.sql)**: tabela `student_goals` (tipo
+  `goal_kind`: frequencia/carga/medida/manual). SÓ o Personal cria/edita/pausa/exclui
+  (`/personal/alunos/[id]/metas`, `actions.ts` com Zod); o aluno só lê (RLS `can_access_student`).
+  `kind` e `student_id` não mudam depois de criados (GRANT de update por coluna). Progresso CALCULADO pelo app
+  (`lib/goals-data.ts` → `loadGoals`; fórmula em `lib/goals.ts` `progressOf`): frequência = treinos concluídos
+  na semana atual; carga = maior carga já registrada no exercício; medida = último valor das avaliações, do
+  `start_value` (último valor no momento da criação) até o alvo — serve para subir ou baixar; manual =
+  `current_value` digitado pelo Personal. Sem CHECK de exercício/medida obrigatório no banco (validação no
+  Zod) para não travar a exclusão de exercício/medida. Cartão `components/training/goals-card.tsx` no Início
+  do aluno (só ativas) e no perfil do aluno do Personal (com "Gerenciar"). Testes no 08 (seção S).
 - **Fase 4**: lista de alunos com busca/filtro/ordenação/cards ou tabela
   (`personal/alunos/students-browser.tsx`); perfil do aluno redesenhado; editor de ficha com
   abas por treino e arrastar para reordenar (`@dnd-kit`, também por toque e teclado; ↑↓ como

@@ -1211,6 +1211,89 @@ export type Database = {
           },
         ]
       }
+      student_goals: {
+        Row: {
+          active: boolean
+          created_at: string
+          current_value: number | null
+          due_date: string | null
+          exercise_id: string | null
+          id: string
+          kind: Database["public"]["Enums"]["goal_kind"]
+          metric_id: string | null
+          personal_id: string
+          start_value: number | null
+          student_id: string
+          target_value: number
+          title: string
+          unit: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          current_value?: number | null
+          due_date?: string | null
+          exercise_id?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["goal_kind"]
+          metric_id?: string | null
+          personal_id: string
+          start_value?: number | null
+          student_id: string
+          target_value: number
+          title: string
+          unit?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          current_value?: number | null
+          due_date?: string | null
+          exercise_id?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["goal_kind"]
+          metric_id?: string | null
+          personal_id?: string
+          start_value?: number | null
+          student_id?: string
+          target_value?: number
+          title?: string
+          unit?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_goals_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_goals_metric_id_fkey"
+            columns: ["metric_id"]
+            isOneToOne: false
+            referencedRelation: "assessment_metrics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_goals_personal_id_fkey"
+            columns: ["personal_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_goals_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       student_invites: {
         Row: {
           accepted_at: string | null
@@ -1792,6 +1875,7 @@ export type Database = {
       exercise_technique: "normal" | "dropset" | "biset" | "restpause"
       media_kind: "video" | "imagem"
       media_source: "upload" | "youtube" | "vimeo" | "stream" | "externo"
+      goal_kind: "frequencia" | "carga" | "medida" | "manual"
       message_type: "texto" | "imagem" | "audio" | "sistema"
       metric_category:
         | "antropometria"
@@ -1962,6 +2046,7 @@ export const Constants = {
       exercise_technique: ["normal", "dropset", "biset", "restpause"],
       media_kind: ["video", "imagem"],
       media_source: ["upload", "youtube", "vimeo", "stream", "externo"],
+      goal_kind: ["frequencia", "carga", "medida", "manual"],
       message_type: ["texto", "imagem", "audio", "sistema"],
       metric_category: [
         "antropometria",

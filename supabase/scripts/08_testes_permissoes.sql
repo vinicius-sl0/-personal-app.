@@ -122,6 +122,7 @@
     -- chat
     v_conv_a uuid; v_conv_b uuid; v_conv_c uuid; v_conv_d uuid;
     v_msg_a uuid;
+    v_goal uuid := gen_random_uuid();
     v_week date := date_trunc('week', current_date)::date;
   begin
     perform set_config('test.orig_role', current_user, true);
@@ -1228,6 +1229,52 @@
       select * into v_r from pg_temp.exec_as(v_p1, format(
         $q$with u as (update public.workout_exercises set set_notes = null where id = %L returning 1) select count(*) from u$q$, v_wea1));
       v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Série: Personal remove todas as observações', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+      -- ===================================================================
+      v_step := 'S. metas do aluno (migração 20261203000001)';
+      if to_regclass('public.student_goals') is null then
+        v_res := v_res || pg_temp.r(true, 'Metas: testes PULADOS (rode a migração 20261203000001_metas.sql)');
+      else
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.student_goals (id, student_id, personal_id, kind, title, target_value) values (%L, %L, %L, 'frequencia', 'Treinar 4x', 4)$q$, v_goal, v_sa, v_p1));
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Metas: Personal cria meta para o próprio aluno', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_ua, format($q$select count(*) from public.student_goals where id = %L$q$, v_goal));
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Metas: aluno vê a própria meta', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ub, format($q$select count(*) from public.student_goals where id = %L$q$, v_goal));
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Metas: outro aluno NÃO vê a meta', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_p2, format($q$select count(*) from public.student_goals where id = %L$q$, v_goal));
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Metas: outro Personal NÃO vê a meta', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        v_tmp := pg_temp.run_as(v_ua, format(
+          $q$insert into public.student_goals (student_id, personal_id, kind, title, target_value) values (%L, %L, 'manual', 'Minha meta', 1)$q$, v_sa, v_p1));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Metas: aluno NÃO cria meta', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_ua, format(
+          $q$with u as (update public.student_goals set target_value = 1 where id = %L returning 1) select count(*) from u$q$, v_goal));
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Metas: aluno NÃO altera a meta', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+        v_tmp := pg_temp.run_as(v_p2, format(
+          $q$insert into public.student_goals (student_id, personal_id, kind, title, target_value) values (%L, %L, 'manual', 'Intrusa', 1)$q$, v_sa, v_p2));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Metas: outro Personal NÃO cria meta para aluno que não é dele', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.student_goals (student_id, personal_id, kind, title, target_value) values (%L, %L, 'manual', 'Em nome de outro', 1)$q$, v_sa, v_p2));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Metas: Personal NÃO grava meta em nome de outro Personal', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p1, format($q$update public.student_goals set kind = 'manual' where id = %L$q$, v_goal));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Metas: tipo da meta não muda depois de criada', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_ua, format(
+          $q$with d as (delete from public.student_goals where id = %L returning 1) select count(*) from d$q$, v_goal));
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Metas: aluno NÃO exclui a meta', coalesce(v_r.err, 'excluídos=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_p1, format(
+          $q$with d as (delete from public.student_goals where id = %L returning 1) select count(*) from d$q$, v_goal));
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Metas: Personal exclui a meta', coalesce(v_r.err, 'excluídos=' || v_r.n));
+      end if;
 
       -- fim: desfaz TUDO (fixtures incluídas)
       raise exception '__rollback__';

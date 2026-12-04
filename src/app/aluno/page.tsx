@@ -21,6 +21,8 @@ import BodyProgress from "@/components/training/body-progress";
 import RecentSessions from "@/components/training/recent-sessions";
 import LoadProgress from "@/components/training/load-progress";
 import WorkoutSplit from "@/components/training/workout-split";
+import GoalsCard from "@/components/training/goals-card";
+import { loadGoals } from "@/lib/goals-data";
 import TermsForm from "./terms-form";
 
 export const metadata = { title: "Início" };
@@ -50,7 +52,7 @@ export default async function AlunoHome() {
   const today = todayIso();
   const weekStart = currentWeekStart();
 
-  const [planRes, sessionsRes, feedbackRes, convRes, seriesRes, unread, overview] = await Promise.all([
+  const [planRes, sessionsRes, feedbackRes, convRes, seriesRes, unread, overview, goalsRes] = await Promise.all([
     // A RLS só devolve a ficha ATIVA do aluno.
     supabase.from("workout_plans").select("id, name, workouts(id, name, position, workout_exercises(count))").eq("status", "ativo").maybeSingle(),
     supabase
@@ -63,6 +65,7 @@ export default async function AlunoHome() {
     loadSeries(supabase, student.id),
     unreadConversationIds(supabase, profile.id),
     loadTrainingOverview(supabase, student),
+    loadGoals(supabase, student.id, { activeOnly: true }),
   ]);
 
   const plan = planRes.data;
@@ -226,7 +229,11 @@ export default async function AlunoHome() {
         </Card>
       </div>
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <GoalsCard
+          goals={goalsRes.goals}
+          emptyText={goalsRes.error ? "Não foi possível carregar as metas agora." : "Seu Personal ainda não definiu metas para você."}
+        />
         <LoadProgress loads={overview.loads} />
         {/* FEEDBACK SEMANAL */}
         <Card>
