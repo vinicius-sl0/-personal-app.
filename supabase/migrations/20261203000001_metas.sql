@@ -48,6 +48,8 @@ create trigger set_updated_at before update on public.student_goals
 -- ---------------------------- permissões ----------------------------
 alter table public.student_goals enable row level security;
 
+-- O Supabase dá ALL em tabela nova para anon/authenticated por padrão: tira tudo e libera só o necessário.
+revoke all on public.student_goals from anon, authenticated;
 grant select, delete on public.student_goals to authenticated;
 grant insert (student_id, personal_id, kind, title, exercise_id, metric_id, start_value, target_value, current_value, unit, due_date)
   on public.student_goals to authenticated;
