@@ -1304,4 +1304,5 @@ from (
   union all
   select n, status, teste, detalhe from pg_temp.teste_resultado
 ) q
-order by n;
+-- falhas primeiro (logo abaixo do RESUMO), depois o resto na ordem
+order by (n > 0 and status = 'OK'), n;
