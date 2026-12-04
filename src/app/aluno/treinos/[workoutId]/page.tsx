@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadExerciseImages } from "@/lib/exercise-image-data";
 import { Play } from "lucide-react";
-import { btnPrimaryCls, cardCls } from "@/lib/ui";
+import { btnPrimaryCls, cardCls, displayNumberCls } from "@/lib/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { repsLabel, techniqueExplanation, type Technique } from "@/lib/workout-labels";
+
+// Etiqueta neutra de grupo muscular (decisão: sem uma cor por grupo, para manter a identidade).
+const chipCls = "rounded-md border border-line bg-subtle px-2 py-0.5 text-xs text-soft";
 
 export const metadata = { title: "Treino" };
 
@@ -22,7 +25,7 @@ export default async function TreinoDetalhePage({
   const { data: workout } = await supabase
     .from("workouts")
     .select(
-      "id, name, notes, workout_exercises(id, sets, reps_min, reps_max, reps_text, target_load_kg, rest_seconds, technique, technique_detail, notes, set_notes, position, exercises(id, name, instructions))",
+      "id, name, notes, workout_exercises(id, sets, reps_min, reps_max, reps_text, target_load_kg, rest_seconds, technique, technique_detail, notes, set_notes, position, exercises(id, name, instructions, muscle_groups!exercises_primary_muscle_group_id_fkey(name), equipment(name)))",
     )
     .eq("id", workoutId)
     .maybeSingle();
@@ -32,6 +35,8 @@ export default async function TreinoDetalhePage({
   const exercises = (workout.workout_exercises ?? []).slice().sort((a, b) => a.position - b.position);
 
   const totalSets = exercises.reduce((n, e) => n + e.sets, 0);
+  // Grupos musculares trabalhados (principal de cada exercício), na ordem em que aparecem.
+  const groups = [...new Set(exercises.map((e) => e.exercises?.muscle_groups?.name).filter((g): g is string => !!g))];
   const images = await loadExerciseImages(
     supabase,
     exercises.map((e) => e.exercises?.id).filter((x): x is string => !!x),
@@ -42,8 +47,31 @@ export default async function TreinoDetalhePage({
       <PageHeader
         back={{ href: "/aluno/treinos", label: "Meus treinos" }}
         title={workout.name}
-        description={`${exercises.length} ${exercises.length === 1 ? "exercício" : "exercícios"} · ${totalSets} séries${workout.notes ? ` · ${workout.notes}` : ""}`}
+        description={workout.notes ?? undefined}
       />
+
+      {/* Resumo do treino */}
+      <section aria-label="Resumo do treino" className={`${cardCls} mb-4 p-4 sm:p-5`}>
+        <dl className="grid grid-cols-2 divide-x divide-line">
+          <div className="pr-4">
+            <dt className="text-xs text-muted">Exercícios</dt>
+            <dd className={`text-2xl ${displayNumberCls}`}>{exercises.length}</dd>
+          </div>
+          <div className="pl-4">
+            <dt className="text-xs text-muted">Séries no total</dt>
+            <dd className={`text-2xl ${displayNumberCls}`}>{totalSets}</dd>
+          </div>
+        </dl>
+        {groups.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3" aria-label="Grupos musculares do treino">
+            {groups.map((g) => (
+              <li key={g} className={chipCls}>
+                {g}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <ol className="space-y-3">
         {exercises.map((we, i) => {
@@ -55,34 +83,39 @@ export default async function TreinoDetalhePage({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={images[we.exercises.id]} alt="" className="size-14 shrink-0 rounded-xl bg-subtle object-cover" />
                 ) : (
-                  <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-subtle-strong text-sm font-bold text-soft">
-                    {i + 1}
+                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-subtle-strong font-display text-sm font-bold text-soft">
+                    {String(i + 1).padStart(2, "0")}
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{we.exercises?.name}</p>
-                  <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                    <li className="rounded-lg bg-subtle px-2 py-1">
-                      <span className="text-muted">Séries </span>
-                      <strong>{we.sets}</strong>
-                    </li>
-                    <li className="rounded-lg bg-subtle px-2 py-1">
-                      <span className="text-muted">Reps </span>
-                      <strong>{repsLabel(we.reps_min, we.reps_max, we.reps_text)}</strong>
-                    </li>
-                    {we.target_load_kg ? (
-                      <li className="rounded-lg bg-subtle px-2 py-1">
-                        <span className="text-muted">Carga </span>
-                        <strong>{we.target_load_kg} kg</strong>
-                      </li>
-                    ) : null}
-                    {we.rest_seconds ? (
-                      <li className="rounded-lg bg-subtle px-2 py-1">
-                        <span className="text-muted">Descanso </span>
-                        <strong>{we.rest_seconds}s</strong>
-                      </li>
-                    ) : null}
-                  </ul>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-semibold leading-snug">{we.exercises?.name}</p>
+                    <p className={`shrink-0 text-lg leading-none text-brand-ink ${displayNumberCls}`} aria-label={`${we.sets} séries de ${repsLabel(we.reps_min, we.reps_max, we.reps_text)} repetições`}>
+                      {we.sets} × {repsLabel(we.reps_min, we.reps_max, we.reps_text)}
+                    </p>
+                  </div>
+                  {(we.exercises?.muscle_groups?.name || we.exercises?.equipment?.name) && (
+                    <p className="mt-1.5 flex flex-wrap gap-1.5">
+                      {we.exercises?.muscle_groups?.name && <span className={chipCls}>{we.exercises.muscle_groups.name}</span>}
+                      {we.exercises?.equipment?.name && <span className="text-xs text-muted">{we.exercises.equipment.name}</span>}
+                    </p>
+                  )}
+                  {(we.target_load_kg || we.rest_seconds) && (
+                    <dl className="mt-3 flex gap-5 border-t border-line pt-2.5 text-xs">
+                      {we.target_load_kg ? (
+                        <div className="flex items-baseline gap-1.5">
+                          <dt className="text-muted">Carga</dt>
+                          <dd className="font-semibold tabular-nums">{we.target_load_kg} kg</dd>
+                        </div>
+                      ) : null}
+                      {we.rest_seconds ? (
+                        <div className="flex items-baseline gap-1.5">
+                          <dt className="text-muted">Descanso</dt>
+                          <dd className="font-semibold tabular-nums">{we.rest_seconds}s</dd>
+                        </div>
+                      ) : null}
+                    </dl>
+                  )}
                   {explanation && (
                     <p className="mt-3 rounded-xl bg-brand-soft px-3 py-2 text-xs">
                       <strong className="text-brand-ink">Técnica:</strong> {explanation}

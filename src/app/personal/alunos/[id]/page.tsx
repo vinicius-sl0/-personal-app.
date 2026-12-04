@@ -17,13 +17,20 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { btnPrimaryCls } from "@/lib/ui";
 import { formatDate } from "@/lib/assessment";
-import { buildAttendance, localDate, trainingDaysText } from "@/lib/attendance";
+import { trainingDaysText } from "@/lib/attendance";
 import { currentWeekStart } from "@/lib/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader, ListLink } from "@/components/ui/card";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
-import { StatCard } from "@/components/ui/stat-card";
+import { loadSeries } from "@/lib/assessment-data";
+import { loadTrainingOverview, pickBodySeries } from "@/lib/training-overview";
+import WeekStats from "@/components/training/week-stats";
+import WeekBars from "@/components/training/week-bars";
+import BodyProgress from "@/components/training/body-progress";
+import RecentSessions from "@/components/training/recent-sessions";
+import LoadProgress from "@/components/training/load-progress";
+import WorkoutSplit from "@/components/training/workout-split";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 
 export const metadata = { title: "Aluno" };
@@ -54,15 +61,14 @@ export default async function AlunoDetalhePage({ params }: { params: Promise<{ i
   if (!student) notFound();
 
   const weekStart = currentWeekStart();
-  const [{ data: plans, error }, { data: lastAssessment }, { data: sessions }, { data: feedback }] = await Promise.all([
+  const [{ data: plans, error }, { data: lastAssessment }, { data: feedback }, overview, seriesRes] = await Promise.all([
     supabase.from("workout_plans").select("id, name, status, created_at, workouts(count)").eq("student_id", id).eq("is_template", false).order("created_at", { ascending: false }),
     supabase.from("assessments").select("assessed_at").eq("student_id", id).order("assessed_at", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("workout_sessions").select("id, workout_name_snapshot, started_at, finished_at, status").eq("student_id", id).order("started_at", { ascending: false }).limit(20),
     supabase.from("weekly_checkins").select("id, replied_at").eq("student_id", id).eq("week_start", weekStart).maybeSingle(),
+    loadTrainingOverview(supabase, student),
+    loadSeries(supabase, id),
   ]);
-
-  const { summary } = buildAttendance(weekStart, sessions ?? [], student.training_days, undefined, student.start_date);
-  const lastDone = (sessions ?? []).find((s) => s.status === "concluida");
+  const bodySeries = pickBodySeries(seriesRes.series);
   const st = STATUS[student.status];
 
   const sections = [
@@ -104,11 +110,23 @@ export default async function AlunoDetalhePage({ params }: { params: Promise<{ i
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Semana" value={summary.planned ? `${summary.attendedPlanned}/${summary.planned}` : summary.completed} hint={summary.planned ? "dias combinados" : "treinos concluídos"} highlight={summary.missed > 0} />
-        <StatCard label="Último treino" value={lastDone ? formatDate(localDate(lastDone.started_at)).slice(0, 5) : "—"} hint={lastDone?.workout_name_snapshot ?? "Nenhum ainda"} />
-        <StatCard label="Última avaliação" value={lastAssessment ? formatDate(lastAssessment.assessed_at).slice(0, 5) : "—"} hint={lastAssessment ? formatDate(lastAssessment.assessed_at) : "Nenhuma ainda"} />
-        <StatCard label="Faltas na semana" value={summary.missed} hint={summary.planned ? "nos dias combinados" : "dias não definidos"} />
+      {overview.error && <ErrorState message={`Parte do painel de treinos não carregou: ${overview.error}`} />}
+      <WeekStats week={overview.week} prev={overview.prevWeek} summary={overview.summary} />
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <WeekBars days={overview.days} summary={overview.summary} href={`/personal/alunos/${id}/frequencia`} />
+        <BodyProgress series={bodySeries} href={`/personal/alunos/${id}/avaliacoes`} />
+      </div>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <RecentSessions sessions={overview.recent} />
+        <div className="grid gap-4">
+          <LoadProgress loads={overview.loads} />
+          <Card>
+            <CardHeader icon={<Dumbbell className="size-4" />} title="Divisão dos treinos" description="Concluídos nos últimos 30 dias" />
+            <WorkoutSplit split={overview.split} />
+          </Card>
+        </div>
       </div>
 
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.3fr_1fr]">

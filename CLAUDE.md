@@ -372,6 +372,16 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   avaliações recentes) e `aluno/page.tsx` (treino de hoje/próximo na sequência A→B→C com
   check-in, semana em 7 dias, última avaliação com variação e mini gráfico do peso, feedback,
   mensagens, ficha). Gráficos Recharts em `components/charts/` (dica ao tocar + "Ver em tabela").
+- **Painel de treinos (2026-12-03, inspirado num "Workout Tracker", SEM mudar cores/fontes)**: dados em
+  `lib/training-overview.ts` (`loadTrainingOverview` — usa o cliente da pessoa logada, a RLS decide; semana
+  atual × anterior: treinos, minutos check-in→check-out, kcal ≈ via `estimateCalories`, volume kg = reps ×
+  carga; colunas por dia; últimas 6 sessões; evolução de carga = maior carga dos últimos 30 dias × de 31 a
+  180 dias; divisão dos treinos em 30 dias; `pickBodySeries` escolhe peso/% gordura/massa/cintura).
+  Componentes em `components/training/` (week-stats, week-bars, body-progress [cliente, abas + TrendChart],
+  recent-sessions, load-progress, workout-split), usados no Início do aluno e no perfil do aluno do Personal
+  (decisão do usuário: os dois veem, inclusive a evolução de carga). Etiquetas de grupo muscular NEUTRAS
+  (decisão: sem cor por grupo). Animação `animate-grow` em `globals.css` (só com movimento liberado).
+  Metas e notas da referência NÃO foram feitas (exigiriam tabela nova).
 - **Fase 4**: lista de alunos com busca/filtro/ordenação/cards ou tabela
   (`personal/alunos/students-browser.tsx`); perfil do aluno redesenhado; editor de ficha com
   abas por treino e arrastar para reordenar (`@dnd-kit`, também por toque e teclado; ↑↓ como

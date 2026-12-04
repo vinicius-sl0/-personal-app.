@@ -1,21 +1,12 @@
 import Link from "next/link";
 import { InstallAppCard } from "@/components/pwa/install-app";
-import {
-  ArrowRight,
-  CalendarCheck,
-  CheckCircle2,
-  Dumbbell,
-  MessageSquareText,
-  MessagesSquare,
-  Play,
-  Ruler,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Dumbbell, MessageSquareText, MessagesSquare, Play } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { isMinor } from "@/lib/utils";
-import { formatDate, formatValue, todayIso } from "@/lib/assessment";
+import { todayIso } from "@/lib/assessment";
 import { loadSeries } from "@/lib/assessment-data";
-import { buildAttendance, formatClock, localDate, STATUS_INFO, WEEKDAYS } from "@/lib/attendance";
+import { formatClock, localDate, WEEKDAYS } from "@/lib/attendance";
 import { currentWeekStart } from "@/lib/feedback";
 import { unreadConversationIds } from "@/lib/chat-data";
 import { formatMessageTime, messagePreview, type ChatMessage } from "@/lib/chat";
@@ -23,21 +14,16 @@ import { btnPrimaryCls, btnSecondaryCls, cardCls } from "@/lib/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import Sparkline from "@/components/charts/sparkline";
+import { loadTrainingOverview, pickBodySeries } from "@/lib/training-overview";
+import WeekStats from "@/components/training/week-stats";
+import WeekBars from "@/components/training/week-bars";
+import BodyProgress from "@/components/training/body-progress";
+import RecentSessions from "@/components/training/recent-sessions";
+import LoadProgress from "@/components/training/load-progress";
+import WorkoutSplit from "@/components/training/workout-split";
 import TermsForm from "./terms-form";
 
 export const metadata = { title: "Início" };
-
-const DAY_CLS: Record<string, string> = {
-  concluido: "bg-emerald-600 text-white",
-  treinando: "bg-sky-600 text-white",
-  sem_checkout: "bg-amber-400 text-black",
-  faltou: "bg-red-600 text-white",
-  hoje: "border-2 border-brand text-ink",
-  previsto: "border border-dashed border-field text-soft",
-  folga: "bg-subtle text-muted",
-};
-const DAY_ICON: Record<string, string> = { concluido: "✓", treinando: "•", sem_checkout: "!", faltou: "✕" };
 
 export default async function AlunoHome() {
   const profile = await requireRole("aluno");
@@ -64,7 +50,7 @@ export default async function AlunoHome() {
   const today = todayIso();
   const weekStart = currentWeekStart();
 
-  const [planRes, sessionsRes, feedbackRes, convRes, lastAssessRes, seriesRes, unread] = await Promise.all([
+  const [planRes, sessionsRes, feedbackRes, convRes, seriesRes, unread, overview] = await Promise.all([
     // A RLS só devolve a ficha ATIVA do aluno.
     supabase.from("workout_plans").select("id, name, workouts(id, name, position, workout_exercises(count))").eq("status", "ativo").maybeSingle(),
     supabase
@@ -74,9 +60,9 @@ export default async function AlunoHome() {
       .limit(20),
     supabase.from("weekly_checkins").select("id, submitted_at, personal_reply, replied_at").eq("student_id", student.id).eq("week_start", weekStart).maybeSingle(),
     supabase.from("conversations").select("id, personal_id").maybeSingle(),
-    supabase.from("assessments").select("id, assessed_at").order("assessed_at", { ascending: false }).limit(1).maybeSingle(),
     loadSeries(supabase, student.id),
     unreadConversationIds(supabase, profile.id),
+    loadTrainingOverview(supabase, student),
   ]);
 
   const plan = planRes.data;
@@ -92,16 +78,10 @@ export default async function AlunoHome() {
   const next = workouts.length ? workouts[(lastIdx + 1) % workouts.length] : null;
   const nextCount = next?.workout_exercises?.[0]?.count ?? 0;
 
-  const { days, summary } = buildAttendance(weekStart, sessions, student.training_days, undefined, student.start_date);
   const isTrainingDay = student.training_days.includes(WEEKDAYS[(new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7].value);
 
-  // Avaliação: peso, % gordura e massa muscular (última e variação desde a anterior)
-  const series = seriesRes.series;
-  const pick = (...keys: string[]) => keys.map((k) => series.find((s) => s.metric.key === k)).find(Boolean);
-  const highlights = [pick("weight_kg"), pick("body_fat_pct"), pick("muscle_mass_kg", "lean_mass_kg")].filter(
-    (s): s is NonNullable<typeof s> => !!s,
-  );
-  const weight = pick("weight_kg");
+  // Avaliação: peso, % gordura, massa magra/muscular e cintura (só as já medidas)
+  const bodySeries = pickBodySeries(seriesRes.series);
 
   // Mensagens recentes
   const conv = convRes.data;
@@ -199,80 +179,55 @@ export default async function AlunoHome() {
         </Link>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        {/* SUA SEMANA */}
-        <Card>
-          <CardHeader
-            icon={<CalendarCheck className="size-4" />}
-            title="Sua semana"
-            description={summary.planned ? `${summary.attendedPlanned} de ${summary.planned} dias combinados` : `${summary.completed} treino(s) concluído(s)`}
-          />
-          <ol className="grid grid-cols-7 gap-1.5">
-            {days.map((d) => (
-              <li key={d.date} className="flex flex-col items-center gap-1.5">
-                <span className="text-[11px] text-muted">{d.weekday.short}</span>
-                <span
-                  title={STATUS_INFO[d.status].label}
-                  aria-label={`${d.weekday.long}: ${STATUS_INFO[d.status].label}`}
-                  className={`grid size-9 place-items-center rounded-full text-xs font-bold ${DAY_CLS[d.status]}`}
-                >
-                  {DAY_ICON[d.status] ?? Number(d.date.slice(8))}
-                </span>
-              </li>
-            ))}
-          </ol>
-          <Link href="/aluno/treinos/historico" className="mt-4 inline-block text-sm font-medium text-brand-ink hover:underline">
-            Ver frequência completa
-          </Link>
-        </Card>
+      <div className="mt-4">
+        <WeekStats week={overview.week} prev={overview.prevWeek} summary={overview.summary} />
+      </div>
 
-        {/* ÚLTIMA AVALIAÇÃO */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <WeekBars days={overview.days} summary={overview.summary} href="/aluno/treinos/historico" />
+        <BodyProgress series={bodySeries} href="/aluno/avaliacoes" />
+      </div>
+
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <RecentSessions sessions={overview.recent} />
+        {/* FICHA ATUAL */}
         <Card>
-          <CardHeader
-            icon={<Ruler className="size-4" />}
-            title="Última avaliação"
-            description={lastAssessRes.data ? formatDate(lastAssessRes.data.assessed_at) : "Nenhuma avaliação ainda"}
-          />
-          {highlights.length === 0 ? (
-            <p className="text-sm text-muted">Quando seu Personal registrar a primeira avaliação, os números aparecem aqui.</p>
+          <CardHeader icon={<Dumbbell className="size-4" />} title="Minha ficha" description={plan?.name ?? "Nenhuma ficha ativa"} />
+          {workouts.length === 0 ? (
+            <p className="text-sm text-muted">Assim que seu Personal publicar a ficha, seus treinos aparecem aqui.</p>
           ) : (
-            <>
-              <dl className="grid grid-cols-3 gap-2">
-                {highlights.map((s) => {
-                  const last = s.points[s.points.length - 1];
-                  const prev = s.points[s.points.length - 2];
-                  const delta = prev ? last.value - prev.value : null;
-                  return (
-                    <div key={s.metric.id} className="rounded-xl bg-subtle p-2.5">
-                      <dt className="truncate text-[11px] text-muted">{s.metric.label}</dt>
-                      <dd className="text-base font-bold tabular-nums">{formatValue(last.value, s.metric)}</dd>
-                      {delta !== null && delta !== 0 && (
-                        <dd className="text-[11px] tabular-nums text-soft">
-                          {delta > 0 ? "▲ +" : "▼ "}
-                          {formatValue(Math.abs(delta), s.metric)}
-                        </dd>
-                      )}
-                    </div>
-                  );
-                })}
-              </dl>
-              {weight && weight.points.length >= 2 && (
-                <div className="mt-3">
-                  <p className="text-[11px] text-muted">Peso nas avaliações</p>
-                  <Sparkline
-                    points={weight.points.map((p) => ({ label: formatDate(p.date), value: p.value }))}
-                    ariaLabel="Evolução do peso nas avaliações"
-                    format={(v) => formatValue(v, weight.metric)}
-                  />
-                </div>
-              )}
-            </>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {workouts.map((w) => {
+                const n = w.workout_exercises?.[0]?.count ?? 0;
+                const isNext = !doneToday && !inProgress && w.id === next?.id;
+                return (
+                  <li key={w.id}>
+                    <Link
+                      href={`/aluno/treinos/${w.id}`}
+                      className={`${cardCls} flex items-center justify-between gap-2 p-3 transition hover:border-line-strong ${isNext ? "border-brand/50" : ""}`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{w.name}</span>
+                        <span className="text-xs text-muted">
+                          {n} {n === 1 ? "exercício" : "exercícios"}
+                        </span>
+                      </span>
+                      {isNext && <Badge tone="brand">Próximo</Badge>}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-          <Link href="/aluno/avaliacoes" className="mt-3 inline-block text-sm font-medium text-brand-ink hover:underline">
-            Ver evolução
-          </Link>
+          <div className="mt-5 border-t border-line pt-4">
+            <p className="mb-3 text-sm font-medium">Treinos feitos nos últimos 30 dias</p>
+            <WorkoutSplit split={overview.split} />
+          </div>
         </Card>
+      </div>
 
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-3">
+        <LoadProgress loads={overview.loads} />
         {/* FEEDBACK SEMANAL */}
         <Card>
           <CardHeader icon={<MessageSquareText className="size-4" />} title="Feedback semanal" />
@@ -304,9 +259,6 @@ export default async function AlunoHome() {
             </>
           )}
         </Card>
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {/* MENSAGENS */}
         <Card>
           <CardHeader
@@ -337,37 +289,6 @@ export default async function AlunoHome() {
           <Link href="/aluno/mensagens" className={`${btnSecondaryCls} mt-4 w-full`}>
             Abrir conversa
           </Link>
-        </Card>
-
-        {/* FICHA ATUAL */}
-        <Card>
-          <CardHeader icon={<Dumbbell className="size-4" />} title="Minha ficha" description={plan?.name ?? "Nenhuma ficha ativa"} />
-          {workouts.length === 0 ? (
-            <p className="text-sm text-muted">Assim que seu Personal publicar a ficha, seus treinos aparecem aqui.</p>
-          ) : (
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {workouts.map((w) => {
-                const n = w.workout_exercises?.[0]?.count ?? 0;
-                const isNext = !doneToday && !inProgress && w.id === next?.id;
-                return (
-                  <li key={w.id}>
-                    <Link
-                      href={`/aluno/treinos/${w.id}`}
-                      className={`${cardCls} flex items-center justify-between gap-2 p-3 transition hover:border-line-strong ${isNext ? "border-brand/50" : ""}`}
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium">{w.name}</span>
-                        <span className="text-xs text-muted">
-                          {n} {n === 1 ? "exercício" : "exercícios"}
-                        </span>
-                      </span>
-                      {isNext && <Badge tone="brand">Próximo</Badge>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
         </Card>
       </div>
     </>

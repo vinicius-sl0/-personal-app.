@@ -36,7 +36,7 @@ export default async function AlunoTreinosPage() {
 
   const { data: workouts } = await supabase
     .from("workouts")
-    .select("id, name, notes, workout_exercises(id)")
+    .select("id, name, notes, workout_exercises(id, sets, exercises(muscle_groups!exercises_primary_muscle_group_id_fkey(name)))")
     .eq("plan_id", plan.id)
     .order("position");
 
@@ -79,6 +79,8 @@ export default async function AlunoTreinosPage() {
         {workouts?.map((w, i) => {
           const last = lastByWorkout.get(w.id);
           const n = w.workout_exercises?.length ?? 0;
+          const sets = (w.workout_exercises ?? []).reduce((t, we) => t + we.sets, 0);
+          const groups = [...new Set((w.workout_exercises ?? []).map((we) => we.exercises?.muscle_groups?.name).filter((g): g is string => !!g))];
           return (
             <li key={w.id} className={`${cardCls} flex flex-col p-5`}>
               <Link href={`/aluno/treinos/${w.id}`} className="group flex items-start gap-4">
@@ -88,12 +90,22 @@ export default async function AlunoTreinosPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-lg font-semibold group-hover:text-brand-ink">{w.name}</span>
                   <span className="block text-sm text-muted">
-                    {n} {n === 1 ? "exercício" : "exercícios"} ·{" "}
+                    {n} {n === 1 ? "exercício" : "exercícios"} · {sets} séries ·{" "}
                     {last ? `último em ${new Date(last).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : "ainda não realizado"}
                   </span>
                 </span>
               </Link>
-              <div className="mt-4 flex gap-2">
+              {groups.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Grupos musculares">
+                  {groups.slice(0, 5).map((g) => (
+                    <li key={g} className="rounded-md border border-line bg-subtle px-2 py-0.5 text-xs text-soft">
+                      {g}
+                    </li>
+                  ))}
+                  {groups.length > 5 && <li className="px-1 py-0.5 text-xs text-muted">+{groups.length - 5}</li>}
+                </ul>
+              )}
+              <div className="mt-auto flex gap-2 pt-4">
                 <Link href={`/aluno/treinos/${w.id}`} className={`${btnSecondaryCls} flex-1`}>
                   Ver exercícios
                 </Link>
