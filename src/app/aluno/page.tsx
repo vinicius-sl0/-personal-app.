@@ -24,6 +24,7 @@ import WorkoutSplit from "@/components/training/workout-split";
 import GoalsCard from "@/components/training/goals-card";
 import { loadGoals } from "@/lib/goals-data";
 import TermsForm from "./terms-form";
+import Motto from "@/components/motto";
 
 export const metadata = { title: "Início" };
 
@@ -105,7 +106,7 @@ export default async function AlunoHome() {
 
   return (
     <>
-      <PageHeader eyebrow={dateLabel} title={`${greeting}, ${profile.full_name.split(" ")[0]}!`} />
+      <PageHeader eyebrow={dateLabel} title={`${greeting}, ${profile.full_name.split(" ")[0]}!`} description={<Motto className="mt-2" />} />
 
       <div className="mb-6 empty:hidden">
         <InstallAppCard />

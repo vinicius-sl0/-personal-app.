@@ -21,6 +21,7 @@ import { unreadConversationIds } from "@/lib/chat-data";
 import { formatMessageTime } from "@/lib/chat";
 import { btnPrimaryCls, btnSecondaryCls } from "@/lib/ui";
 import { PageHeader } from "@/components/ui/page-header";
+import Motto from "@/components/motto";
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -108,7 +109,12 @@ export default async function PersonalDashboard() {
     <>
       <PageHeader
         title={`${greeting}, ${profile.full_name.split(" ")[0]}`}
-        description="Um resumo rápido de como estão seus alunos."
+        description={
+          <>
+            Um resumo rápido de como estão seus alunos.
+            <Motto className="mt-3" />
+          </>
+        }
         actions={
           <>
             <Link href="/personal/alunos/novo" className={btnSecondaryCls}>
