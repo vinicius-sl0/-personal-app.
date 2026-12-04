@@ -10,13 +10,13 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
       anamneses: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           conditions: string | null
           created_at: string
           filled_by: string | null
@@ -29,8 +29,9 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           conditions?: string | null
           created_at?: string
           filled_by?: string | null
@@ -44,7 +45,7 @@ export type Database = {
           version?: number
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           conditions?: string | null
           created_at?: string
           filled_by?: string | null
@@ -93,6 +94,7 @@ export type Database = {
           updated_at: string
           value_type: Database["public"]["Enums"]["metric_value_type"]
         }
+        ComputedFields: never
         Insert: {
           category?: Database["public"]["Enums"]["metric_category"]
           created_at?: string
@@ -146,6 +148,7 @@ export type Database = {
           protocol_id: string
           required: boolean
         }
+        ComputedFields: never
         Insert: {
           metric_id: string
           position?: number
@@ -192,6 +195,7 @@ export type Database = {
           owner_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -229,6 +233,7 @@ export type Database = {
           value_numeric: number | null
           value_text: string | null
         }
+        ComputedFields: never
         Insert: {
           assessment_id: string
           created_at?: string
@@ -289,6 +294,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessed_at?: string
           created_at?: string
@@ -346,10 +352,11 @@ export type Database = {
           entity_id: string | null
           id: number
           ip: unknown
-          metadata: Json
+          metadata: NonNullable<Json>
           personal_id: string | null
           student_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -358,7 +365,7 @@ export type Database = {
           entity_id?: string | null
           id?: never
           ip?: unknown
-          metadata?: Json
+          metadata?: NonNullable<Json>
           personal_id?: string | null
           student_id?: string | null
         }
@@ -370,7 +377,7 @@ export type Database = {
           entity_id?: string | null
           id?: never
           ip?: unknown
-          metadata?: Json
+          metadata?: NonNullable<Json>
           personal_id?: string | null
           student_id?: string | null
         }
@@ -389,6 +396,7 @@ export type Database = {
           user_id: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           created_at?: string
@@ -436,6 +444,7 @@ export type Database = {
           last_read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           last_read_at?: string
@@ -471,6 +480,7 @@ export type Database = {
           personal_id: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -509,6 +519,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -537,6 +548,7 @@ export type Database = {
           title: string | null
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_seconds?: number | null
@@ -578,6 +590,7 @@ export type Database = {
           exercise_id: string
           muscle_group_id: string
         }
+        ComputedFields: never
         Insert: {
           exercise_id: string
           muscle_group_id: string
@@ -618,6 +631,7 @@ export type Database = {
           primary_muscle_group_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -686,6 +700,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           days_per_week: number
@@ -739,6 +754,7 @@ export type Database = {
           sender_id: string | null
           type: Database["public"]["Enums"]["message_type"]
         }
+        ComputedFields: never
         Insert: {
           attachment_path?: string | null
           body?: string | null
@@ -794,6 +810,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -816,6 +833,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           channel: Database["public"]["Enums"]["notification_channel"]
           enabled?: boolean
@@ -844,7 +862,7 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           read_at: string | null
           title: string
@@ -852,10 +870,11 @@ export type Database = {
           url: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           read_at?: string | null
           title: string
@@ -866,7 +885,7 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           read_at?: string | null
           title?: string
@@ -899,6 +918,7 @@ export type Database = {
           secondary_muscle_weight: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           absence_alert_days?: number
           absence_alert_enabled?: boolean
@@ -953,6 +973,7 @@ export type Database = {
           training_reminder_hour: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_path?: string | null
           created_at?: string
@@ -996,6 +1017,7 @@ export type Database = {
           taken_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id?: string | null
           created_at?: string
@@ -1061,6 +1083,7 @@ export type Database = {
           thumb_path: string | null
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           angle: Database["public"]["Enums"]["photo_angle"]
           created_at?: string
@@ -1108,6 +1131,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth_key: string
           created_at?: string
@@ -1155,6 +1179,7 @@ export type Database = {
           updated_at: string
           workout_exercise_id: string | null
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           created_at?: string
@@ -1229,6 +1254,7 @@ export type Database = {
           unit: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -1279,6 +1305,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "student_goals_metric_id_fkey"
+            columns: ["metric_id"]
+            isOneToOne: false
+            referencedRelation: "v_student_metric_series"
+            referencedColumns: ["metric_id"]
+          },
+          {
             foreignKeyName: "student_goals_personal_id_fkey"
             columns: ["personal_id"]
             isOneToOne: false
@@ -1305,6 +1338,7 @@ export type Database = {
           student_id: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -1351,6 +1385,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1408,6 +1443,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           anonymized_at?: string | null
           archived_at?: string | null
@@ -1493,6 +1529,7 @@ export type Database = {
           updated_at: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -1574,6 +1611,7 @@ export type Database = {
           updated_at: string
           workout_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -1650,6 +1688,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date?: string | null
@@ -1722,6 +1761,7 @@ export type Database = {
           workout_id: string | null
           workout_name_snapshot: string
         }
+        ComputedFields: never
         Insert: {
           client_uuid?: string | null
           created_at?: string
@@ -1787,6 +1827,7 @@ export type Database = {
           updated_at: string
           weekday_hint: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1831,6 +1872,7 @@ export type Database = {
           unit: string | null
           value_numeric: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "assessments_student_id_fkey"
@@ -1873,9 +1915,9 @@ export type Database = {
         | "uso_imagem_marketing"
       difficulty_level: "iniciante" | "intermediario" | "avancado"
       exercise_technique: "normal" | "dropset" | "biset" | "restpause"
+      goal_kind: "frequencia" | "carga" | "medida" | "manual"
       media_kind: "video" | "imagem"
       media_source: "upload" | "youtube" | "vimeo" | "stream" | "externo"
-      goal_kind: "frequencia" | "carga" | "medida" | "manual"
       message_type: "texto" | "imagem" | "audio" | "sistema"
       metric_category:
         | "antropometria"
@@ -2044,9 +2086,9 @@ export const Constants = {
       ],
       difficulty_level: ["iniciante", "intermediario", "avancado"],
       exercise_technique: ["normal", "dropset", "biset", "restpause"],
+      goal_kind: ["frequencia", "carga", "medida", "manual"],
       media_kind: ["video", "imagem"],
       media_source: ["upload", "youtube", "vimeo", "stream", "externo"],
-      goal_kind: ["frequencia", "carga", "medida", "manual"],
       message_type: ["texto", "imagem", "audio", "sistema"],
       metric_category: [
         "antropometria",
