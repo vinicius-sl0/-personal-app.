@@ -77,6 +77,12 @@ rodar comandos locais aplica no banco.
   Função `techniqueExplanation()` em `workout-labels.ts` gera a frase que o aluno vê.
 - **Segurança em camadas**: GRANT mínimo por tabela/coluna → RLS (regra por linha) → triggers
   (campos imutáveis, transições de status). Nunca remova uma camada assumindo que outra basta.
+- **INSERT em `exercises` sem `.select()`** (corrigido 2026-12-03): a regra de leitura
+  (`can_view_exercise(id)`) busca a linha pelo id e não enxerga a recém-inserida, então
+  `insert(...).select()` dá "new row violates row-level security policy". `createExercise` e
+  `duplicateExercise` geram o id no servidor (`randomUUID`) e inserem sem pedir a linha de volta.
+  Vale para qualquer tabela cuja regra de leitura chame função que consulta a própria tabela.
+  O mesmo erro também aparece se `profiles.is_active` do Personal estiver `false`.
 - **Erros de Server Action sempre visíveis na tela**, nunca silenciosos. Já tivemos um bug
   real por isso: a tela de execução do treino marcava a série como "concluída" no estado do
   React *antes* de confirmar que o `INSERT` no banco funcionou; quando a gravação falhava,
