@@ -382,7 +382,7 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   (decisão do usuário: os dois veem, inclusive a evolução de carga). Etiquetas de grupo muscular NEUTRAS
   (decisão: sem cor por grupo). Animação `animate-grow` em `globals.css` (só com movimento liberado).
   Notas da referência NÃO foram feitas.
-- **Transição entre páginas (2026-12-05)**: padrão único fade + deslize de 10px, 340ms, SEM biblioteca e sem
+- **Transição entre páginas (2026-12-05)**: padrão único fade + deslize de 20px, 520ms (aumentado a pedido do usuário), SEM biblioteca e sem
   atrasar a navegação (não há animação de saída: a página nova entra na hora; o esqueleto de "carregando" também
   entra com a animação). Área logada: regra `#conteudo > *` no `globals.css` (blocos da página em leve cascata;
   `app-shell.tsx` mantém `key={pathname}` no `<main>`); bloco com barra `.fixed` só faz fade (`:has(.fixed)`).
