@@ -56,30 +56,33 @@ export const LANDING = {
   // Resultados reais de alunos (com autorização). Enquanto vazio, mostra exemplos marcados.
   results: [
     {
-      // Fotos reais (resultado1). Falta: nome, objetivo, tempo e resultado com números reais.
-      // Só publicar com a autorização de uso de imagem assinada pela aluna/aluno.
-      name: "Aluno(a) exemplo 1",
+      // Fotos e textos reais, com autorização de uso de imagem (com rosto) confirmada pelo Personal.
+      // duration vazio = etiqueta de tempo escondida (preencha, ex.: "8 meses de acompanhamento").
+      name: "Aluna 1",
       goal: "Emagrecimento",
-      duration: "0 meses de acompanhamento",
-      description: "Descrição curta do resultado alcançado, com números reais da avaliação.",
+      duration: "",
+      description:
+        "15 kg a menos! Redução significativa do volume abdominal, cintura mais definida e novas proporções corporais. Resultado de treino individualizado, hábitos alimentares melhores, dedicação e constância.",
       before: { src: "/landing/resultados/resultado1-antes.webp", alt: "Resultado de aluno: antes" } as Photo,
       after: { src: "/landing/resultados/resultado1-depois.webp", alt: "Resultado de aluno: depois" } as Photo,
-      example: true,
+      example: false,
     },
     {
-      name: "Aluno(a) exemplo 2",
+      name: "Aluno 2",
       goal: "Hipertrofia",
-      duration: "0 meses de acompanhamento",
-      description: "Descrição curta do resultado alcançado, com números reais da avaliação.",
+      duration: "",
+      description:
+        "Antes: 30% de gordura corporal, mais volume abdominal e pouca definição muscular.\nDepois: 15% de gordura corporal, mesmo pesando mais, com muito mais definição no peitoral, nos ombros e nos braços.\nSem dieta restritiva nem solução milagrosa: reeducação alimentar, treino de hipertrofia direcionado e constância.",
       before: { src: "/landing/resultados/resultado2-antes.webp", alt: "Resultado de aluno: antes" } as Photo,
       after: { src: "/landing/resultados/resultado2-depois.webp", alt: "Resultado de aluno: depois" } as Photo,
       example: false,
     },
     {
-      name: "Aluno(a) exemplo 3",
-      goal: "Condicionamento",
-      duration: "0 meses de acompanhamento",
-      description: "Descrição curta do resultado alcançado, com números reais da avaliação.",
+      name: "Aluna 3",
+      goal: "Emagrecimento",
+      duration: "",
+      description:
+        "De 102 kg para 72 kg: 30 kg a menos! Além da mudança física, tivemos uma melhora significativa no lipedema, redução do inchaço nas pernas e da celulite, cintura mais fina, melhor postura e muito mais disposição no dia a dia. Não foi só sobre perder peso: foi sobre recuperar qualidade de vida, autoestima e bem-estar.",
       before: { src: "/landing/resultados/resultado3-antes.webp", alt: "Resultado de aluno: antes" } as Photo,
       after: { src: "/landing/resultados/resultado3-depois.webp", alt: "Resultado de aluno: depois" } as Photo,
       example: false,

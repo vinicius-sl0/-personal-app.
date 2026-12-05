@@ -53,11 +53,11 @@ export default function ResultsShowcase({ results }: { results: Result[] }) {
             <span className="rounded-full border border-brand/40 bg-brand-soft px-3 py-1 font-display text-sm font-semibold text-brand-ink">
               {r.goal}
             </span>
-            <span className="rounded-full border border-line-strong px-3 py-1 text-sm text-soft">{r.duration}</span>
+            {r.duration && <span className="rounded-full border border-line-strong px-3 py-1 text-sm text-soft">{r.duration}</span>}
             <ExampleTag show={r.example} />
           </div>
           <h3 className="mt-5 text-3xl font-bold sm:text-4xl">{r.name}</h3>
-          <p className="mt-3 max-w-lg text-lg leading-relaxed text-soft">{r.description}</p>
+          <p className="mt-3 max-w-lg whitespace-pre-line text-lg leading-relaxed text-soft">{r.description}</p>
         </div>
 
         {total > 1 && (
