@@ -247,7 +247,7 @@ export default function AppShell({
         <div className="sticky top-0 z-20 hidden h-14 items-center justify-end gap-2 border-b border-line bg-surface/85 px-8 backdrop-blur lg:flex">
           <NotificationBell href={notificationsHref} />
         </div>
-        <main id="conteudo" key={pathname} className="mx-auto w-full max-w-6xl animate-fade-in px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="conteudo" key={pathname} className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

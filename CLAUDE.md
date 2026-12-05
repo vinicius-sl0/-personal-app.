@@ -382,6 +382,13 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   (decisão do usuário: os dois veem, inclusive a evolução de carga). Etiquetas de grupo muscular NEUTRAS
   (decisão: sem cor por grupo). Animação `animate-grow` em `globals.css` (só com movimento liberado).
   Notas da referência NÃO foram feitas.
+- **Transição entre páginas (2026-12-05)**: padrão único fade + deslize de 10px, 340ms, SEM biblioteca e sem
+  atrasar a navegação (não há animação de saída: a página nova entra na hora; o esqueleto de "carregando" também
+  entra com a animação). Área logada: regra `#conteudo > *` no `globals.css` (blocos da página em leve cascata;
+  `app-shell.tsx` mantém `key={pathname}` no `<main>`); bloco com barra `.fixed` só faz fade (`:has(.fixed)`).
+  Páginas públicas: `src/app/template.tsx` (não anima em /aluno e /personal para não somar). Use SEMPRE fill
+  `backwards` — com `both` sobra um transform que quebra modais/menus `fixed`. "Reduzir movimento" desliga.
+  View Transitions do React/Next descartadas por ora (experimental nesta versão).
 - **Metas do aluno (2026-12-03, migração 20261203000001_metas.sql)**: tabela `student_goals` (tipo
   `goal_kind`: frequencia/carga/medida/manual). SÓ o Personal cria/edita/pausa/exclui
   (`/personal/alunos/[id]/metas`, `actions.ts` com Zod); o aluno só lê (RLS `can_access_student`).
