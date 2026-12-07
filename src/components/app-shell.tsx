@@ -17,6 +17,7 @@ import {
   MessagesSquare,
   PlusCircle,
   Ruler,
+  Salad,
   Settings,
   User,
   UserPlus,
@@ -48,6 +49,7 @@ const ICONS = {
   evolution: LineChart,
   user: User,
   leads: UserPlus,
+  nutrition: Salad,
 } as const;
 
 export type NavItem = {

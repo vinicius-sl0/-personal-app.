@@ -1,18 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  BarChart3,
-  CalendarCheck,
-  Camera,
-  Dumbbell,
-  Mail,
-  MessageSquareText,
-  MessagesSquare,
-  Phone,
-  Plus,
-  Ruler,
-  Target,
-} from "lucide-react";
+import { BarChart3, CalendarCheck, Camera, Droplets, Dumbbell, Mail, MessageSquareText, MessagesSquare, Phone, Plus, Ruler, Target } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { btnPrimaryCls } from "@/lib/ui";
@@ -79,6 +67,7 @@ export default async function AlunoDetalhePage({ params }: { params: Promise<{ i
     { href: `/personal/alunos/${id}/frequencia`, icon: CalendarCheck, title: "Frequência", text: trainingDaysText(student.training_days) },
     { href: `/personal/treinos/volume?aluno=${id}`, icon: BarChart3, title: "Análise de volume", text: "Séries e carga por grupo muscular" },
     { href: `/personal/alunos/${id}/feedback`, icon: MessageSquareText, title: "Feedback semanal", text: feedback ? (feedback.replied_at ? "Semana respondida" : "Aguardando sua resposta") : "Desta semana ainda não enviado" },
+    { href: `/personal/alunos/${id}/nutricao`, icon: Droplets, title: "Nutrição e hidratação", text: "Meta de água e histórico" },
     { href: `/personal/alunos/${id}/fotos`, icon: Camera, title: "Fotos de evolução", text: "Antes e depois, por data e ângulo" },
     { href: `/personal/alunos/${id}/mensagens`, icon: MessagesSquare, title: "Mensagens", text: `Conversa com ${student.full_name.split(" ")[0]}` },
   ];

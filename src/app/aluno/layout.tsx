@@ -13,6 +13,7 @@ export default async function AlunoLayout({ children }: { children: React.ReactN
     { label: "Meu treino", href: "/aluno/treinos", icon: "dumbbell" },
     { label: "Avaliação", href: "/aluno/avaliacoes", icon: "ruler" },
     { label: "Evolução", href: "/aluno/evolucao", icon: "evolution" },
+    { label: "Nutrição", href: "/aluno/nutricao", icon: "nutrition" },
     { label: "Feedback semanal", href: "/aluno/feedback", icon: "feedback" },
     { label: "Mensagens", href: "/aluno/mensagens", icon: "messages", messagesDot: true },
     { label: "Perfil", href: "/aluno/perfil", icon: "user" },

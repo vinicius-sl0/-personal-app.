@@ -1282,6 +1282,98 @@
         v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Metas: Personal exclui a meta', coalesce(v_r.err, 'excluídos=' || v_r.n));
       end if;
 
+      -- ===================================================================
+      v_step := 'T. hidratação (migração 20261206000001)';
+      if to_regclass('public.water_logs') is null then
+        v_res := v_res || pg_temp.r(true, 'Hidratação: testes PULADOS (rode a migração 20261206000001_hidratacao.sql)');
+      else
+        -- meta (só o Personal do aluno)
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.hydration_goals (student_id, personal_id, goal_ml) values (%L, %L, 2500)$q$, v_sa, v_p1));
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Água: Personal define a meta do próprio aluno', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p2, format(
+          $q$insert into public.hydration_goals (student_id, personal_id, goal_ml) values (%L, %L, 2000)$q$, v_sb, v_p2));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: outro Personal NÃO define meta de aluno que não é dele', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_ua, format(
+          $q$with u as (update public.hydration_goals set goal_ml = 500 where student_id = %L returning 1) select count(*) from u$q$, v_sa));
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Água: aluno NÃO altera a própria meta', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ub, format($q$select count(*) from public.hydration_goals where student_id = %L$q$, v_sa));
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Água: outro aluno NÃO vê a meta', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        v_tmp := pg_temp.run_as(v_p1, format($q$update public.hydration_goals set student_id = %L where student_id = %L$q$, v_sb, v_sa));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: a meta não troca de aluno', v_tmp);
+
+        -- registros (só o próprio aluno)
+        v_tmp := pg_temp.run_as(v_ua, format(
+          $q$insert into public.water_logs (id, student_id, amount_ml) values ('00000000-0000-4000-8000-00000000a901', %L, 300)$q$, v_sa));
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Água: aluno registra água para si', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_ua, format(
+          $q$insert into public.water_logs (student_id, amount_ml) values (%L, 300)$q$, v_sb));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: aluno NÃO registra água para outro aluno', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.water_logs (student_id, amount_ml) values (%L, 300)$q$, v_sa));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: Personal NÃO registra água pelo aluno', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_ua, format(
+          $q$insert into public.water_logs (student_id, amount_ml, logged_at) values (%L, 300, now() - interval '3 days')$q$, v_sa));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: aluno NÃO escolhe a data do registro', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_ua, format(
+          $q$insert into public.water_logs (student_id, amount_ml) values (%L, 99999)$q$, v_sa));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: quantidade absurda é recusada', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_p1, $q$select count(*) from public.water_logs where id = '00000000-0000-4000-8000-00000000a901'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Água: Personal vê os registros do aluno', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ub, $q$select count(*) from public.water_logs where id = '00000000-0000-4000-8000-00000000a901'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Água: outro aluno NÃO vê os registros', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_p2, $q$select count(*) from public.water_logs where id = '00000000-0000-4000-8000-00000000a901'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Água: outro Personal NÃO vê os registros', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ua,
+          $q$with u as (update public.water_logs set amount_ml = 3000 where id = '00000000-0000-4000-8000-00000000a901' returning 1) select count(*) from u$q$);
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Água: registro não é alterado (só desfeito)', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_p1,
+          $q$with d as (delete from public.water_logs where id = '00000000-0000-4000-8000-00000000a901' returning 1) select count(*) from d$q$);
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Água: Personal NÃO apaga registro do aluno', coalesce(v_r.err, 'excluídos=' || v_r.n));
+
+        update public.water_logs set logged_at = now() - interval '3 days' where id = '00000000-0000-4000-8000-00000000a901';
+        select * into v_r from pg_temp.exec_as(v_ua,
+          $q$with d as (delete from public.water_logs where id = '00000000-0000-4000-8000-00000000a901' returning 1) select count(*) from d$q$);
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Água: histórico antigo (mais de 48 h) não é apagado', coalesce(v_r.err, 'excluídos=' || v_r.n));
+
+        update public.water_logs set logged_at = now() where id = '00000000-0000-4000-8000-00000000a901';
+        select * into v_r from pg_temp.exec_as(v_ua,
+          $q$with d as (delete from public.water_logs where id = '00000000-0000-4000-8000-00000000a901' returning 1) select count(*) from d$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Água: aluno desfaz o registro de hoje', coalesce(v_r.err, 'excluídos=' || v_r.n));
+
+        -- lembretes (preferência do próprio aluno)
+        select * into v_r from pg_temp.exec_as(v_ua, format(
+          $q$with u as (update public.profiles set water_reminder_hours = '{8,10}', water_quiet_start = 23, water_quiet_end = 6 where id = %L returning 1) select count(*) from u$q$, v_ua));
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Água: aluno escolhe horários e descanso dos lembretes', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+        v_tmp := pg_temp.run_as(v_ua, format($q$update public.profiles set water_reminder_hours = '{25}' where id = %L$q$, v_ua));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: hora inválida de lembrete é recusada', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_ua, format(
+          $q$with u as (update public.profiles set water_reminder_enabled = false where id = %L returning 1) select count(*) from u$q$, v_ub));
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Água: aluno NÃO mexe nos lembretes de outro', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+        v_res := v_res || pg_temp.r(private.in_quiet_hours(23, 22, 7) and private.in_quiet_hours(3, 22, 7)
+                                    and not private.in_quiet_hours(9, 22, 7) and not private.in_quiet_hours(9, 0, 0),
+                                    'Água: período de descanso que atravessa a meia-noite');
+
+        v_tmp := pg_temp.run_as(v_ua, 'select private.send_water_reminders(true)');
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: aluno NÃO dispara lembretes manualmente', v_tmp);
+      end if;
+
       -- fim: desfaz TUDO (fixtures incluídas)
       raise exception '__rollback__';
     exception when others then

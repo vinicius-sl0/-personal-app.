@@ -684,6 +684,46 @@ export type Database = {
           },
         ]
       }
+      hydration_goals: {
+        Row: {
+          created_at: string
+          goal_ml: number
+          personal_id: string
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          goal_ml: number
+          personal_id: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          goal_ml?: number
+          personal_id?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hydration_goals_personal_id_fkey"
+            columns: ["personal_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hydration_goals_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           created_at: string
@@ -972,6 +1012,11 @@ export type Database = {
           training_reminder_enabled: boolean
           training_reminder_hour: number
           updated_at: string
+          water_quiet_end: number
+          water_quiet_start: number
+          water_reminder_enabled: boolean
+          water_reminder_hours: number[]
+          water_reminder_message: string | null
         }
         ComputedFields: never
         Insert: {
@@ -988,6 +1033,11 @@ export type Database = {
           training_reminder_enabled?: boolean
           training_reminder_hour?: number
           updated_at?: string
+          water_quiet_end?: number
+          water_quiet_start?: number
+          water_reminder_enabled?: boolean
+          water_reminder_hours?: number[]
+          water_reminder_message?: string | null
         }
         Update: {
           avatar_path?: string | null
@@ -1003,6 +1053,11 @@ export type Database = {
           training_reminder_enabled?: boolean
           training_reminder_hour?: number
           updated_at?: string
+          water_quiet_end?: number
+          water_quiet_start?: number
+          water_reminder_enabled?: boolean
+          water_reminder_hours?: number[]
+          water_reminder_message?: string | null
         }
         Relationships: []
       }
@@ -1503,6 +1558,39 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      water_logs: {
+        Row: {
+          amount_ml: number
+          created_at: string
+          id: string
+          logged_at: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_ml: number
+          created_at?: string
+          id?: string
+          logged_at?: string
+          student_id: string
+        }
+        Update: {
+          amount_ml?: number
+          created_at?: string
+          id?: string
+          logged_at?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "water_logs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
             referencedColumns: ["id"]
           },
         ]

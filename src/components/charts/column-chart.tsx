@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { axisTick, CHART, ChartTooltip, DataTable } from "./chart-parts";
 
 export type ColumnDatum = { label: string; title: string; value: number };
@@ -13,6 +13,8 @@ export default function ColumnChart({
   xLabel = "Dia",
   height = 220,
   format = (v) => String(v),
+  goal,
+  goalLabel = "Meta",
 }: {
   data: ColumnDatum[];
   ariaLabel: string;
@@ -20,6 +22,8 @@ export default function ColumnChart({
   xLabel?: string; // nome da coluna do eixo na tabela (Dia, Semana, Mês)
   height?: number;
   format?: (v: number) => string;
+  goal?: number | null; // opcional: linha tracejada da meta (ex.: meta diária de água)
+  goalLabel?: string;
 }) {
   return (
     <div>
@@ -33,6 +37,15 @@ export default function ColumnChart({
               cursor={{ fill: "var(--subtle)" }}
               content={<ChartTooltip format={format} titleKey="title" />}
             />
+            {goal ? (
+              <ReferenceLine
+                y={goal}
+                stroke={CHART.series2}
+                strokeDasharray="5 4"
+                ifOverflow="extendDomain"
+                label={{ value: `${goalLabel}: ${format(goal)}`, position: "insideTopRight", fill: "var(--soft)", fontSize: 11 }}
+              />
+            ) : null}
             <Bar dataKey="value" name={unit} fill={CHART.brand} radius={[4, 4, 0, 0]} maxBarSize={24} animationDuration={500} />
           </BarChart>
         </ResponsiveContainer>

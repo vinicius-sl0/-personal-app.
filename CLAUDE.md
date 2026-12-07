@@ -228,7 +228,7 @@ rodar comandos locais aplica no banco.
   para o pré-carregamento não marcar como lido sozinho. Lembrete agendado de feedback
   (agora existe: ver Feedback semanal). Avisos com o app fechado: ver "Avisos no celular" abaixo.
 - Banco de dados completo (33 tabelas), RLS em 100% das tabelas, 08_testes_permissoes.sql com
-  209 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003, 20261012000001 e 20261203000001; se a trava de exclusão do Storage não puder ser liberada, são 207) (isolamento entre alunos, entre Personal e aluno, consentimento
+  231 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003, 20261012000001, 20261203000001 e 20261206000001; se a trava de exclusão do Storage não puder ser liberada, são 229) (isolamento entre alunos, entre Personal e aluno, consentimento
   controlando acesso a fotos, etc.). **Rode o 08 de novo sempre que alterar RLS ou triggers.**
 
 ## Pendentes do escopo original
@@ -245,8 +245,8 @@ de rascunho só some com `reviewedByLawyer: true` (revisão por advogado). Se o 
 outro tipo de dado (ex.: imagem/áudio no chat, push), ATUALIZE a Política e suba `CONSENT_VERSION`
 em `lib/consents.ts` (hoje `2026-10-v5`). Não há exclusão de conta pelo app: pedidos são pelo
 chat/e-mail (resposta em até 15 dias, prometido na Política).
-`src/types/database.types.ts` é o arquivo OFICIAL gerado pelo Supabase (regenerado em 2026-12-04,
-depois da migração 20261203000001, com o CLI v2.117 — formato novo com `ComputedFields` e `NonNullable<Json>`). Única diferença em relação ao que se escrevia à mão:
+`src/types/database.types.ts` é o arquivo OFICIAL gerado pelo Supabase (regenerado em 2026-12-06,
+depois da migração 20261206000001, com o CLI v2.117 — formato novo com `ComputedFields` e `NonNullable<Json>`). Única diferença em relação ao que se escrevia à mão:
 `leads.Insert.personal_id` é obrigatório no tipo, mas o formulário público NÃO o envia (o trigger
 preenche; o visitante nem tem permissão na coluna) — por isso a conversão de tipo em `lead-actions.ts`.
 
@@ -389,6 +389,29 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   Páginas públicas: `src/app/template.tsx` (não anima em /aluno e /personal para não somar). Use SEMPRE fill
   `backwards` — com `both` sobra um transform que quebra modais/menus `fixed`. "Reduzir movimento" desliga.
   View Transitions do React/Next descartadas por ora (experimental nesta versão).
+- **Nutrição — etapa 1, Hidratação (2026-12-06, migração 20261206000001_hidratacao.sql)**: plano do módulo
+  Nutrição em 3 etapas (decisão do usuário): 1 hidratação ✔ · 2 planejamento alimentar · 3 painel do Personal.
+  `hydration_goals` (meta diária em ml, 500–10000, SÓ o Personal; sem upsert — UPDATE só em `goal_ml`, então a
+  action tenta update e depois insert) e `water_logs` (SÓ o próprio aluno insere, id gerado no navegador →
+  "Tentar de novo" sem duplicar; `logged_at` = relógio do banco, sem permissão para escolher; desfazer só
+  registros das últimas 48 h; Personal só lê). "Zerar o dia" = soma por dia de Brasília (`lib/hydration.ts`,
+  `lib/hydration-data.ts` → `loadHydration`, paginado). Lembretes: colunas `profiles.water_*` (horas escolhidas
+  pelo aluno, descanso que pode atravessar a meia-noite `private.in_quiet_hours`, frase opcional; padrão ligado
+  9/12/15/18h, descanso 22h–7h); `private.send_water_reminders()` no pg_cron (`lembrete-agua`, de hora em hora):
+  tipo `lembrete` com `data.kind = 'agua'`, 1 por hora, para quando a meta do dia é batida, marca como lido o
+  lembrete anterior e registrar água marca todos como lidos. Telas: `/aluno/nutricao` (menu "Nutrição":
+  `water-tracker.tsx` 200/300/500/outra + desfazer, `water-reminder-form.tsx`) e `/personal/alunos/[id]/nutricao`
+  (meta em L ou ml + leitura do dia); histórico compartilhado `components/nutrition/hydration-history.tsx`
+  (componente de navegador: passa função de formatação ao gráfico; placar 30 dias, 7 dias, gráfico em litros com
+  linha da meta — prop opcional `goal` no `ColumnChart` —, tabela semanal). Política + `CONSENT_VERSION`
+  `2026-12-v6`. Testes no 08 (seção T, 22 testes → 231/229).
+  **Etapa 2 (decidido)**: chamar de "orientações gerais/sugestões de alimentação", NUNCA "dieta" (prescrever
+  dieta é exclusivo de nutricionista, Lei 8.234/1991), com aviso fixo de que não substitui o nutricionista;
+  calorias por TABELA DE ALIMENTOS do Personal (valores por 100 g; a refeição soma pela quantidade em gramas),
+  inspirada no modelo `material/screenshot.png` (tabela kcal/proteína/carbo/gordura + porção), com os
+  componentes do app. Não pré-carregar alimentos inventados.
+  **Fuso do `students.start_date` (migração 20261206000002)**: o padrão era `current_date` (UTC) → aluno
+  cadastrado entre 21h e 0h ficava com início "amanhã" (e o teste do lembrete de Feedback falhava nesse horário).
 - **Metas do aluno (2026-12-03, migração 20261203000001_metas.sql)**: tabela `student_goals` (tipo
   `goal_kind`: frequencia/carga/medida/manual). SÓ o Personal cria/edita/pausa/exclui
   (`/personal/alunos/[id]/metas`, `actions.ts` com Zod); o aluno só lê (RLS `can_access_student`).

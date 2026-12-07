@@ -55,6 +55,11 @@ const sections: LegalSection[] = [
             registra, e o horário de check-in e check-out de cada treino.
           </li>
           <li>
+            <span className={b}>Hidratação:</span> a água que você registra no app (quantidade e horário), a
+            meta diária de água definida pelo Personal e os horários, o período de descanso e a frase que você
+            escolher para os lembretes de água. O Personal acompanha esses registros.
+          </li>
+          <li>
             <span className={b}>Fotos de evolução</span> (opcional): só se você autorizar. Antes do envio,
             o próprio app reduz a foto e remove informações escondidas no arquivo, como a localização
             (GPS) e o modelo do celular.
@@ -67,7 +72,7 @@ const sections: LegalSection[] = [
             Ao apagar uma mensagem, a foto ou o áudio dela também é apagado.
           </li>
           <li>
-            <span className={b}>Avisos</span> do app (ex.: “nova mensagem”, “novo treino”).
+            <span className={b}>Avisos</span> do app (ex.: “nova mensagem”, “novo treino”, lembretes de treino e de água).
           </li>
           <li>
             <span className={b}>Avisos no celular</span> (opcional): só se você ativar. Guardamos o
