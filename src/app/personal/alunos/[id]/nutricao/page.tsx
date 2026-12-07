@@ -1,16 +1,22 @@
 import { notFound } from "next/navigation";
-import { Droplets, Target } from "lucide-react";
+import Link from "next/link";
+import { Droplets, Salad, Target } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatClock } from "@/lib/attendance";
 import { formatLiters, formatMl, percentOf } from "@/lib/hydration";
 import { loadHydration } from "@/lib/hydration-data";
+import { listMealPlans } from "@/lib/meal-plan-data";
+import { PLAN_STATUS } from "@/lib/nutrition";
+import { formatDate } from "@/lib/assessment";
 import { displayNumberCls } from "@/lib/ui";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardHeader } from "@/components/ui/card";
+import { Card, CardHeader, ListLink } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/states";
+import { Badge } from "@/components/ui/badge";
 import HydrationHistory from "@/components/nutrition/hydration-history";
 import HydrationGoalForm from "./hydration-goal-form";
+import NewPlanForm from "./new-plan-form";
 
 export const metadata = { title: "Nutrição do aluno" };
 
@@ -22,7 +28,13 @@ export default async function PersonalAlunoNutricaoPage({ params }: { params: Pr
   const { data: student } = await supabase.from("students").select("id, full_name").eq("id", id).maybeSingle();
   if (!student) notFound();
 
-  const h = await loadHydration(supabase, id, 56);
+  const [h, { plans, error: plansError }] = await Promise.all([loadHydration(supabase, id, 56), listMealPlans(supabase, id)]);
+  const day = (iso: string | null) => (iso ? formatDate(iso.slice(0, 10)) : "");
+  const groups = [
+    { key: "ativo", title: "Publicado (o aluno vê)", list: plans.filter((p) => p.status === "ativo") },
+    { key: "rascunho", title: "Rascunhos", list: plans.filter((p) => p.status === "rascunho") },
+    { key: "encerrado", title: "Histórico", list: plans.filter((p) => p.status === "encerrado") },
+  ] as const;
   const pct = percentOf(h.todayTotal, h.goalMl);
   const first = student.full_name.split(" ")[0];
 
@@ -31,8 +43,53 @@ export default async function PersonalAlunoNutricaoPage({ params }: { params: Pr
       <PageHeader
         back={{ href: `/personal/alunos/${id}`, label: student.full_name }}
         title="Nutrição"
-        description={`Hidratação de ${first}: meta diária, o que foi registrado hoje e o histórico.`}
+        description={`Orientações de alimentação e hidratação de ${first}.`}
       />
+
+      <div className="mb-6 grid items-start gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <Card>
+          <CardHeader icon={<Salad className="size-4" />} title="Orientações de alimentação" description="Planejamento semanal por refeição, com calorias aproximadas" />
+          {plansError && <ErrorState message={`Não foi possível carregar os planejamentos: ${plansError}`} />}
+          {!plansError && plans.length === 0 && <p className="text-sm text-muted">Nenhum planejamento ainda. Crie o primeiro ao lado.</p>}
+          <div className="space-y-4">
+            {groups.map(
+              (g) =>
+                g.list.length > 0 && (
+                  <section key={g.key}>
+                    <h3 className="mb-1 text-xs font-medium text-muted">{g.title}</h3>
+                    <ul className="space-y-2">
+                      {g.list.map((p) => (
+                        <li key={p.id}>
+                          <ListLink href={`/personal/alunos/${id}/nutricao/planos/${p.id}`} aside={<Badge tone={PLAN_STATUS[p.status].tone} dot>{PLAN_STATUS[p.status].label}</Badge>}>
+                            <span className="font-medium">{p.title}</span>
+                            <span className="block text-xs text-muted">
+                              {p.status === "ativo" && `Publicado em ${day(p.activated_at)}`}
+                              {p.status === "rascunho" && `Criado em ${day(p.created_at)}`}
+                              {p.status === "encerrado" && `${p.activated_at ? `${day(p.activated_at)} a ` : "Até "}${day(p.ended_at)}`}
+                            </span>
+                          </ListLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ),
+            )}
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title="Novo planejamento" description="Começa como rascunho: o aluno só vê depois que você publicar." />
+          <NewPlanForm studentId={id} plans={plans.map((p) => ({ id: p.id, title: p.title }))} />
+          <p className="mt-4 text-sm text-muted">
+            As calorias vêm da sua{" "}
+            <Link href="/personal/nutricao/alimentos" className="font-medium text-brand-ink hover:underline">
+              tabela de alimentos
+            </Link>
+            .
+          </p>
+        </Card>
+      </div>
+
+      <h2 className="mb-3 text-lg font-semibold">Hidratação</h2>
 
       {h.error && <ErrorState message={`Parte dos dados de hidratação não carregou: ${h.error}`} />}
 

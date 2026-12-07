@@ -684,6 +684,60 @@ export type Database = {
           },
         ]
       }
+      foods: {
+        Row: {
+          carb_g: number
+          category: Database["public"]["Enums"]["food_category"]
+          created_at: string
+          fat_g: number
+          household: string | null
+          id: string
+          is_archived: boolean
+          kcal: number
+          name: string
+          owner_id: string
+          protein_g: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          carb_g?: number
+          category?: Database["public"]["Enums"]["food_category"]
+          created_at?: string
+          fat_g?: number
+          household?: string | null
+          id?: string
+          is_archived?: boolean
+          kcal: number
+          name: string
+          owner_id: string
+          protein_g?: number
+          updated_at?: string
+        }
+        Update: {
+          carb_g?: number
+          category?: Database["public"]["Enums"]["food_category"]
+          created_at?: string
+          fat_g?: number
+          household?: string | null
+          id?: string
+          is_archived?: boolean
+          kcal?: number
+          name?: string
+          owner_id?: string
+          protein_g?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "foods_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hydration_goals: {
         Row: {
           created_at: string
@@ -778,6 +832,173 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "personal_profiles"
             referencedColumns: ["profile_id"]
+          },
+        ]
+      }
+      meal_plan_items: {
+        Row: {
+          carb_g: number | null
+          created_at: string
+          fat_g: number | null
+          food_id: string | null
+          id: string
+          kcal: number | null
+          meal_id: string
+          name: string
+          portion: string | null
+          position: number
+          protein_g: number | null
+          quantity_g: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          carb_g?: number | null
+          created_at?: string
+          fat_g?: number | null
+          food_id?: string | null
+          id?: string
+          kcal?: number | null
+          meal_id: string
+          name: string
+          portion?: string | null
+          position?: number
+          protein_g?: number | null
+          quantity_g?: number | null
+        }
+        Update: {
+          carb_g?: number | null
+          created_at?: string
+          fat_g?: number | null
+          food_id?: string | null
+          id?: string
+          kcal?: number | null
+          meal_id?: string
+          name?: string
+          portion?: string | null
+          position?: number
+          protein_g?: number | null
+          quantity_g?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_items_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plan_items_meal_id_fkey"
+            columns: ["meal_id"]
+            isOneToOne: false
+            referencedRelation: "meal_plan_meals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_plan_meals: {
+        Row: {
+          created_at: string
+          id: string
+          image_path: string | null
+          meal_type: Database["public"]["Enums"]["meal_type"]
+          name: string | null
+          notes: string | null
+          plan_id: string
+          position: number
+          time_of_day: string | null
+          updated_at: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          meal_type: Database["public"]["Enums"]["meal_type"]
+          name?: string | null
+          notes?: string | null
+          plan_id: string
+          position?: number
+          time_of_day?: string | null
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          meal_type?: Database["public"]["Enums"]["meal_type"]
+          name?: string | null
+          notes?: string | null
+          plan_id?: string
+          position?: number
+          time_of_day?: string | null
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plan_meals_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "meal_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_plans: {
+        Row: {
+          activated_at: string | null
+          created_at: string
+          ended_at: string | null
+          id: string
+          notes: string | null
+          personal_id: string
+          status: Database["public"]["Enums"]["meal_plan_status"]
+          student_id: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          notes?: string | null
+          personal_id: string
+          status?: Database["public"]["Enums"]["meal_plan_status"]
+          student_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          activated_at?: string | null
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          notes?: string | null
+          personal_id?: string
+          status?: Database["public"]["Enums"]["meal_plan_status"]
+          student_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_plans_personal_id_fkey"
+            columns: ["personal_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "meal_plans_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2003,7 +2224,24 @@ export type Database = {
         | "uso_imagem_marketing"
       difficulty_level: "iniciante" | "intermediario" | "avancado"
       exercise_technique: "normal" | "dropset" | "biset" | "restpause"
+      food_category:
+        | "proteinas"
+        | "carboidratos"
+        | "gorduras"
+        | "frutas"
+        | "vegetais"
+        | "laticinios"
+        | "bebidas"
+        | "outros"
       goal_kind: "frequencia" | "carga" | "medida" | "manual"
+      meal_plan_status: "rascunho" | "ativo" | "encerrado"
+      meal_type:
+        | "cafe_manha"
+        | "lanche_manha"
+        | "almoco"
+        | "lanche_tarde"
+        | "jantar"
+        | "ceia"
       media_kind: "video" | "imagem"
       media_source: "upload" | "youtube" | "vimeo" | "stream" | "externo"
       message_type: "texto" | "imagem" | "audio" | "sistema"
@@ -2174,7 +2412,26 @@ export const Constants = {
       ],
       difficulty_level: ["iniciante", "intermediario", "avancado"],
       exercise_technique: ["normal", "dropset", "biset", "restpause"],
+      food_category: [
+        "proteinas",
+        "carboidratos",
+        "gorduras",
+        "frutas",
+        "vegetais",
+        "laticinios",
+        "bebidas",
+        "outros",
+      ],
       goal_kind: ["frequencia", "carga", "medida", "manual"],
+      meal_plan_status: ["rascunho", "ativo", "encerrado"],
+      meal_type: [
+        "cafe_manha",
+        "lanche_manha",
+        "almoco",
+        "lanche_tarde",
+        "jantar",
+        "ceia",
+      ],
       media_kind: ["video", "imagem"],
       media_source: ["upload", "youtube", "vimeo", "stream", "externo"],
       message_type: ["texto", "imagem", "audio", "sistema"],

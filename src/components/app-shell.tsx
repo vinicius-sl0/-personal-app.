@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Apple,
   BarChart3,
   CalendarCheck,
   ClipboardList,
@@ -50,6 +51,7 @@ const ICONS = {
   user: User,
   leads: UserPlus,
   nutrition: Salad,
+  apple: Apple,
 } as const;
 
 export type NavItem = {

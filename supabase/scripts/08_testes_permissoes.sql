@@ -95,6 +95,8 @@
     v_r    record;
     v_ok   boolean;
     v_tmp  text;
+    v_tmp2 text;
+    v_n2   int;
 
     -- usuários (auth.users.id)
     v_p1 uuid := gen_random_uuid();  v_p2 uuid := gen_random_uuid();
@@ -1372,6 +1374,106 @@
 
         v_tmp := pg_temp.run_as(v_ua, 'select private.send_water_reminders(true)');
         v_res := v_res || pg_temp.r(v_tmp is not null, 'Água: aluno NÃO dispara lembretes manualmente', v_tmp);
+      end if;
+
+      -- ===================================================================
+      v_step := 'U. orientações de alimentação (migração 20261206000003)';
+      if to_regclass('public.meal_plans') is null then
+        v_res := v_res || pg_temp.r(true, 'Alimentação: testes PULADOS (rode a migração 20261206000003_alimentacao.sql)');
+      else
+        -- tabela de alimentos
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.foods (owner_id, name, category, kcal, protein_g) values (%L, 'Frango teste', 'proteinas', 165, 31)$q$, v_p1));
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Alimentos: Personal cadastra alimento', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_ua, format(
+          $q$insert into public.foods (owner_id, name, kcal) values (%L, 'Do aluno', 100)$q$, v_ua));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Alimentos: aluno NÃO cadastra alimento', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p2, format(
+          $q$insert into public.foods (owner_id, name, kcal) values (%L, 'Em nome de outro', 100)$q$, v_p1));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Alimentos: Personal NÃO cadastra em nome de outro', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_ua, $q$select count(*) from public.foods where name = 'Frango teste'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Alimentos: aluno vê a tabela do próprio Personal', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_p2, $q$select count(*) from public.foods where name = 'Frango teste'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Alimentos: outro Personal NÃO vê a tabela', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ua,
+          $q$with u as (update public.foods set kcal = 1 where name = 'Frango teste' returning 1) select count(*) from u$q$);
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Alimentos: aluno NÃO altera alimento', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+        -- planejamento: rascunho → itens → publicar
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.meal_plans (id, student_id, personal_id, title) values ('00000000-0000-4000-8000-0000000b0001', %L, %L, 'Semana 1')$q$, v_sa, v_p1));
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Alimentação: Personal cria planejamento (rascunho)', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p2, format(
+          $q$insert into public.meal_plans (student_id, personal_id, title) values (%L, %L, 'Intruso')$q$, v_sa, v_p2));
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Alimentação: outro Personal NÃO cria planejamento para o aluno', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p1,
+          $q$insert into public.meal_plan_meals (id, plan_id, weekday, meal_type, time_of_day) values ('00000000-0000-4000-8000-0000000b0002', '00000000-0000-4000-8000-0000000b0001', 1, 'almoco', '12:30')$q$);
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Alimentação: Personal adiciona refeição', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p1,
+          $q$insert into public.meal_plan_items (meal_id, name, quantity_g, kcal) values ('00000000-0000-4000-8000-0000000b0002', 'Arroz', 100, 130)$q$);
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Alimentação: Personal adiciona alimento à refeição', v_tmp);
+
+        select * into v_r from pg_temp.exec_as(v_ua, $q$select count(*) from public.meal_plans where id = '00000000-0000-4000-8000-0000000b0001'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Alimentação: aluno NÃO vê rascunho', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ua, $q$select count(*) from public.meal_plan_items where name = 'Arroz'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Alimentação: aluno NÃO vê alimentos de rascunho', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        v_tmp := pg_temp.run_as(v_p1, $q$update public.meal_plans set status = 'ativo' where id = '00000000-0000-4000-8000-0000000b0001'$q$);
+        v_res := v_res || pg_temp.r(v_tmp is null, 'Alimentação: Personal publica o planejamento', v_tmp);
+
+        select count(*) into v_n2 from public.notifications n
+         where n.user_id = v_ua and n.type = 'lembrete' and n.data ->> 'kind' = 'alimentacao';
+        v_res := v_res || pg_temp.r(v_n2 = 1, 'Alimentação: aluno recebe aviso ao publicar', 'avisos=' || v_n2);
+
+        select * into v_r from pg_temp.exec_as(v_ua, $q$select count(*) from public.meal_plan_items where name = 'Arroz'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Alimentação: aluno vê o planejamento publicado', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ub, $q$select count(*) from public.meal_plan_items where name = 'Arroz'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Alimentação: outro aluno NÃO vê', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_p2, $q$select count(*) from public.meal_plan_items where name = 'Arroz'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 0, 'Alimentação: outro Personal NÃO vê', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ua,
+          $q$with u as (update public.meal_plan_items set kcal = 1 where name = 'Arroz' returning 1) select count(*) from u$q$);
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Alimentação: aluno NÃO altera o planejamento', coalesce(v_r.err, 'alterados=' || v_r.n));
+
+        v_tmp := pg_temp.run_as(v_ua,
+          $q$insert into public.meal_plan_meals (plan_id, weekday, meal_type) values ('00000000-0000-4000-8000-0000000b0001', 2, 'jantar')$q$);
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Alimentação: aluno NÃO adiciona refeição', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p1, $q$update public.meal_plans set status = 'rascunho' where id = '00000000-0000-4000-8000-0000000b0001'$q$);
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Alimentação: publicado não volta a ser rascunho', v_tmp);
+
+        v_tmp := pg_temp.run_as(v_p1,
+          $q$update public.meal_plan_meals set image_path = 'outro/lugar/foto.webp' where id = '00000000-0000-4000-8000-0000000b0002'$q$);
+        v_res := v_res || pg_temp.r(v_tmp is not null, 'Alimentação: imagem fora da pasta da refeição é recusada', v_tmp);
+
+        -- publicar outro encerra o anterior (histórico)
+        v_tmp := pg_temp.run_as(v_p1, format(
+          $q$insert into public.meal_plans (student_id, personal_id, title, status) values (%L, %L, 'Semana 2', 'ativo')$q$, v_sa, v_p1));
+        select status::text into v_tmp2 from public.meal_plans where id = '00000000-0000-4000-8000-0000000b0001';
+        v_res := v_res || pg_temp.r(v_tmp is null and v_tmp2 = 'encerrado', 'Alimentação: publicar outro encerra o anterior (vira histórico)', coalesce(v_tmp, 'anterior=' || v_tmp2));
+
+        select * into v_r from pg_temp.exec_as(v_ua, $q$select count(*) from public.meal_plans where id = '00000000-0000-4000-8000-0000000b0001'$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Alimentação: aluno vê o histórico (encerrado)', coalesce(v_r.err, 'visto=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_ua,
+          $q$with d as (delete from public.meal_plans where id = '00000000-0000-4000-8000-0000000b0001' returning 1) select count(*) from d$q$);
+        v_res := v_res || pg_temp.r(v_r.err is not null or v_r.n = 0, 'Alimentação: aluno NÃO exclui planejamento', coalesce(v_r.err, 'excluídos=' || v_r.n));
+
+        select * into v_r from pg_temp.exec_as(v_p1,
+          $q$with d as (delete from public.meal_plans where id = '00000000-0000-4000-8000-0000000b0001' returning 1) select count(*) from d$q$);
+        v_res := v_res || pg_temp.r(v_r.err is null and v_r.n = 1, 'Alimentação: Personal exclui planejamento (refeições juntas)', coalesce(v_r.err, 'excluídos=' || v_r.n));
       end if;
 
       -- fim: desfaz TUDO (fixtures incluídas)

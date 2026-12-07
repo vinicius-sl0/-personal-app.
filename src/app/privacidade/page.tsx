@@ -60,6 +60,12 @@ const sections: LegalSection[] = [
             escolher para os lembretes de água. O Personal acompanha esses registros.
           </li>
           <li>
+            <span className={b}>Orientações de alimentação:</span> os planejamentos semanais que o Personal
+            cadastra para você (refeições, alimentos, quantidades, calorias aproximadas, observações e, se
+            houver, imagens das refeições, guardadas em área privada). São orientações gerais e não
+            substituem o acompanhamento de um nutricionista.
+          </li>
+          <li>
             <span className={b}>Fotos de evolução</span> (opcional): só se você autorizar. Antes do envio,
             o próprio app reduz a foto e remove informações escondidas no arquivo, como a localização
             (GPS) e o modelo do celular.

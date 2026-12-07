@@ -228,7 +228,7 @@ rodar comandos locais aplica no banco.
   para o pré-carregamento não marcar como lido sozinho. Lembrete agendado de feedback
   (agora existe: ver Feedback semanal). Avisos com o app fechado: ver "Avisos no celular" abaixo.
 - Banco de dados completo (33 tabelas), RLS em 100% das tabelas, 08_testes_permissoes.sql com
-  231 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003, 20261012000001, 20261203000001 e 20261206000001; se a trava de exclusão do Storage não puder ser liberada, são 229) (isolamento entre alunos, entre Personal e aluno, consentimento
+  256 testes (inclui os das migrações 20260923000001, 20260925000001, 20260925000002, 20260926000001, 20260930000001, 20261002000001, 20261003000001, 20261003000002, 20261003000003, 20261012000001, 20261203000001, 20261206000001 e 20261206000003; se a trava de exclusão do Storage não puder ser liberada, são 254) (isolamento entre alunos, entre Personal e aluno, consentimento
   controlando acesso a fotos, etc.). **Rode o 08 de novo sempre que alterar RLS ou triggers.**
 
 ## Pendentes do escopo original
@@ -243,10 +243,10 @@ para São Paulo `sa-east-1` exigiria projeto novo — decisão pendente com o ad
 projeto na conta, "vinicius-sl0's Project", sem uso pelo app; prazo de guarda também pendente); a faixa
 de rascunho só some com `reviewedByLawyer: true` (revisão por advogado). Se o app passar a guardar
 outro tipo de dado (ex.: imagem/áudio no chat, push), ATUALIZE a Política e suba `CONSENT_VERSION`
-em `lib/consents.ts` (hoje `2026-12-v6`). Não há exclusão de conta pelo app: pedidos são pelo
+em `lib/consents.ts` (hoje `2026-12-v7`). Não há exclusão de conta pelo app: pedidos são pelo
 chat/e-mail (resposta em até 15 dias, prometido na Política).
-`src/types/database.types.ts` é o arquivo OFICIAL gerado pelo Supabase (regenerado em 2026-12-06,
-depois da migração 20261206000001, com o CLI v2.117 — formato novo com `ComputedFields` e `NonNullable<Json>`). Única diferença em relação ao que se escrevia à mão:
+`src/types/database.types.ts` é o arquivo OFICIAL gerado pelo Supabase (regenerado em 2026-12-07,
+depois da migração 20261206000003, com o CLI v2.117 — formato novo com `ComputedFields` e `NonNullable<Json>`). Única diferença em relação ao que se escrevia à mão:
 `leads.Insert.personal_id` é obrigatório no tipo, mas o formulário público NÃO o envia (o trigger
 preenche; o visitante nem tem permissão na coluna) — por isso a conversão de tipo em `lead-actions.ts`.
 
@@ -410,6 +410,24 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   calorias por TABELA DE ALIMENTOS do Personal (valores por 100 g; a refeição soma pela quantidade em gramas),
   inspirada no modelo `material/screenshot.png` (tabela kcal/proteína/carbo/gordura + porção), com os
   componentes do app. Não pré-carregar alimentos inventados.
+  **Etapa 2 FEITA (2026-12-07, migração 20261206000003_alimentacao.sql)**: `foods` (tabela do Personal, valores por
+  100 g, nome único por Personal, arquivar; aluno LÊ a do próprio Personal via `private.my_personal_id()` = "Guia de
+  substituições" `/aluno/nutricao/alimentos`); `meal_plans` (rascunho → ativo → encerrado; trigger
+  `meal_plans_before_write`: publicar encerra o ativo anterior = histórico, publicado não volta a rascunho; 1 ativo
+  por aluno; publicar gera aviso `lembrete` kind `alimentacao`; aluno NÃO vê rascunho); `meal_plan_meals` (dia ISO
+  1–7, `meal_type`, horário, nome, observação, `image_path` conferido por trigger) e `meal_plan_items` (kcal/macros
+  COPIADOS no momento de salvar — editar/excluir alimento não muda planos antigos; item livre sem tabela pode ter
+  kcal manual). Funções `private.can_view_meal_plan/can_edit_meal_plan/meal_plan_of_meal/meal_plan_student`.
+  Bucket privado `meal-images` em `{aluno}/{plano}/{refeição}/arquivo` (as ações apagam o arquivo ao excluir
+  refeição/plano/copiar dia por cima). Código: `lib/nutrition.ts` (rótulos, `macrosFor`, `sumMacros`,
+  `weekSummary` = média por dia e POR REFEIÇÃO, `DISCLAIMER`), `lib/meal-plan-data.ts`, `components/nutrition/`
+  (`meal-plan-view.tsx` leitura com dias em abas; `food-table.tsx` busca/grupo/porção 60·100·150 g).
+  Personal: menu Nutrição → Tabela de alimentos (`/personal/nutricao/alimentos`); por aluno em
+  `/personal/alunos/[id]/nutricao` (lista atual/rascunhos/histórico + novo, em branco ou cópia) → editor
+  `/…/nutricao/planos/[planId]?dia=N` (`editor-parts.tsx`: publicar/encerrar/excluir, refeições, alimentos da
+  tabela ou livres, imagem, copiar dia para outros dias). Aluno: `/aluno/nutricao` (plano atual, abre no dia de
+  hoje), `/aluno/nutricao/planos` (histórico). Política + `CONSENT_VERSION` `2026-12-v7`. Testes no 08 (seção U,
+  25 testes → 256/254). Falta a etapa 3 (painel do Personal com visão de todos os alunos).
   **Fuso do `students.start_date` (migração 20261206000002)**: o padrão era `current_date` (UTC) → aluno
   cadastrado entre 21h e 0h ficava com início "amanhã" (e o teste do lembrete de Feedback falhava nesse horário).
 - **Metas do aluno (2026-12-03, migração 20261203000001_metas.sql)**: tabela `student_goals` (tipo
