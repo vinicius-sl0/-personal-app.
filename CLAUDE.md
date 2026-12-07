@@ -243,7 +243,7 @@ para São Paulo `sa-east-1` exigiria projeto novo — decisão pendente com o ad
 projeto na conta, "vinicius-sl0's Project", sem uso pelo app; prazo de guarda também pendente); a faixa
 de rascunho só some com `reviewedByLawyer: true` (revisão por advogado). Se o app passar a guardar
 outro tipo de dado (ex.: imagem/áudio no chat, push), ATUALIZE a Política e suba `CONSENT_VERSION`
-em `lib/consents.ts` (hoje `2026-10-v5`). Não há exclusão de conta pelo app: pedidos são pelo
+em `lib/consents.ts` (hoje `2026-12-v6`). Não há exclusão de conta pelo app: pedidos são pelo
 chat/e-mail (resposta em até 15 dias, prometido na Política).
 `src/types/database.types.ts` é o arquivo OFICIAL gerado pelo Supabase (regenerado em 2026-12-06,
 depois da migração 20261206000001, com o CLI v2.117 — formato novo com `ComputedFields` e `NonNullable<Json>`). Única diferença em relação ao que se escrevia à mão:
