@@ -126,6 +126,9 @@ export function weekSummary(meals: Pick<Meal, "weekday" | "items">[]) {
   };
 }
 
+// Busca sem diferenciar acento nem maiúscula ("acai" acha "Açaí").
+export const normText = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
 export const fmtKcal = (n: number) => `${Math.round(n).toLocaleString("pt-BR")} kcal`;
 export const fmtG = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} g`;
 export const fmtTime = (t: string | null) => (t ? t.slice(0, 5) : null);

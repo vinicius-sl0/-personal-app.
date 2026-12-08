@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { categoryLabel, FOOD_CATEGORIES, fmtG, macrosFor, type FoodCategory, type FoodRow } from "@/lib/nutrition";
+import { categoryLabel, FOOD_CATEGORIES, fmtG, macrosFor, normText as norm, type FoodCategory, type FoodRow } from "@/lib/nutrition";
 import { inputCls, segBtnCls, segGroupCls } from "@/lib/ui";
 
 const PORTIONS = [60, 100, 150] as const;
-const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // Tabela de alimentos com busca, filtro por grupo e ajuste de porção (valores recalculados na hora).
 // O Personal usa com ações por linha (renderActions); o aluno vê só para consulta/substituições.

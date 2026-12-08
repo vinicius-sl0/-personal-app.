@@ -7,8 +7,6 @@ import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/image-compress";
 import { WEEKDAYS } from "@/lib/attendance";
 import {
-  categoryLabel,
-  FOOD_CATEGORIES,
   fmtG,
   fmtTime,
   itemAmount,
@@ -24,6 +22,7 @@ import {
 } from "@/lib/nutrition";
 import { btnGhostCls, btnPrimaryCls, btnSecondaryCls, cardCls, displayNumberCls, errorCls, inputCls, labelCls, segBtnCls, segGroupCls } from "@/lib/ui";
 import { useToast } from "@/components/ui/toast";
+import FoodCombobox from "@/components/nutrition/food-combobox";
 import {
   addItem,
   addMeal,
@@ -324,6 +323,7 @@ function AddItemForm({ mealId, foods }: { mealId: string; foods: FoodRow[] }) {
   const [mode, setMode] = useState<"food" | "free">(foods.length ? "food" : "free");
   const [foodId, setFoodId] = useState("");
   const [grams, setGrams] = useState("");
+  const [resetKey, setResetKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   // adicionou: limpa o formulário para o próximo alimento
   const [state, action, pending] = useActionState<PlanState, FormData>(async (prev, fd) => {
@@ -332,6 +332,7 @@ function AddItemForm({ mealId, foods }: { mealId: string; foods: FoodRow[] }) {
       formRef.current?.reset();
       setFoodId("");
       setGrams("");
+      setResetKey((k) => k + 1);
     }
     return res;
   }, {});
@@ -361,25 +362,7 @@ function AddItemForm({ mealId, foods }: { mealId: string; foods: FoodRow[] }) {
           <p className="text-sm text-muted">Sua tabela de alimentos está vazia. Cadastre em Nutrição → Tabela de alimentos, ou use “Outro”.</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-[1fr_7rem]">
-            <label>
-              <span className="sr-only">Alimento</span>
-              <select name="food_id" value={foodId} onChange={(e) => setFoodId(e.target.value)} className={`${inputCls} !h-11`}>
-                <option value="">Escolha o alimento...</option>
-                {FOOD_CATEGORIES.map((c) => {
-                  const list = foods.filter((f) => f.category === c.value);
-                  if (!list.length) return null;
-                  return (
-                    <optgroup key={c.value} label={categoryLabel(c.value)}>
-                      {list.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  );
-                })}
-              </select>
-            </label>
+            <FoodCombobox key={resetKey} foods={foods} value={foodId} onChange={setFoodId} />
             <label className="relative">
               <span className="sr-only">Quantidade em gramas</span>
               <input name="grams" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} placeholder="Qtd." className={`${inputCls} !h-11 pr-7`} />
