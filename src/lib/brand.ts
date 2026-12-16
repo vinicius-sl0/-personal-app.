@@ -16,7 +16,7 @@ export const BRAND = {
   // Frase curta abaixo do nome na página inicial (e descrição para buscadores).
   tagline: "Acompanhe seus treinos, avaliações e evolução em um só lugar.",
   // Frase motivacional no topo do Início (aluno e Personal). null = sem frase.
-  motto: "Disciplina hoje, resultado amanhã." as string | null,
+  motto: "Nada como um treino após o outro." as string | null,
   // Símbolo quadrado (menu, login, topo da página inicial). Gerado por `pnpm fotos`
   // a partir de material/logo-icone.png. null = ícone de halter.
   logo: { src: "/logo-icone.png", width: 256, height: 256, alt: "Símbolo Marília Ferreira Team" } as BrandLogo | null,
