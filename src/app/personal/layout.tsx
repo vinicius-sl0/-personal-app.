@@ -29,9 +29,12 @@ export default async function PersonalLayout({ children }: { children: React.Rea
     },
     {
       label: "Nutrição",
-      href: "/personal/nutricao/alimentos",
+      href: "/personal/nutricao",
       icon: "nutrition",
-      children: [{ label: "Tabela de alimentos", href: "/personal/nutricao/alimentos", icon: "apple" }],
+      children: [
+        { label: "Visão geral", href: "/personal/nutricao", icon: "chart" },
+        { label: "Tabela de alimentos", href: "/personal/nutricao/alimentos", icon: "apple" },
+      ],
     },
     { label: "Interessados", href: "/personal/interessados", icon: "leads", count: newLeads ?? 0 },
     { label: "Avaliações", href: "/personal/avaliacoes", icon: "ruler" },

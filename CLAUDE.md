@@ -427,7 +427,16 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   `/…/nutricao/planos/[planId]?dia=N` (`editor-parts.tsx`: publicar/encerrar/excluir, refeições, alimentos da
   tabela ou livres, imagem, copiar dia para outros dias). Aluno: `/aluno/nutricao` (plano atual, abre no dia de
   hoje), `/aluno/nutricao/planos` (histórico). Política + `CONSENT_VERSION` `2026-12-v7`. Testes no 08 (seção U,
-  25 testes → 256/254). Falta a etapa 3 (painel do Personal com visão de todos os alunos).
+  25 testes → 256/254).
+  **Etapa 3 FEITA (2026-12-16, sem migração)**: visão geral do Personal em `/personal/nutricao` (menu Nutrição →
+  Visão geral | Tabela de alimentos). Dados em `lib/nutrition-overview.ts` (`loadNutritionOverview`: alunos ATIVOS,
+  plano publicado ou rascunho mais recente, meta, `water_logs` de 56 dias de todos — paginado; dias antes de
+  `students.start_date` não contam). Situação pela média dos últimos 7 dias completos (sem hoje): ≥90% da meta "Em
+  dia", ≥70% "Um pouco abaixo", <70% "Consumo baixo" (`LOW_RATIO`), sem meta "Sem meta". "Precisam da sua atenção":
+  consumo baixo, sem registrar água há 3+ dias (`NO_LOG_DAYS`), orientação não publicada, sem meta. Gráfico semanal
+  (8 semanas) = % dos dias-aluno (só alunos com meta) com a meta batida. Tela em
+  `components/nutrition/nutrition-overview-view.tsx` (cartões no celular, tabela no computador) +
+  `team-hydration-chart.tsx` (cliente). Módulo Nutrição completo (etapas 1–3).
   **Fuso do `students.start_date` (migração 20261206000002)**: o padrão era `current_date` (UTC) → aluno
   cadastrado entre 21h e 0h ficava com início "amanhã" (e o teste do lembrete de Feedback falhava nesse horário).
 - **Metas do aluno (2026-12-03, migração 20261203000001_metas.sql)**: tabela `student_goals` (tipo
