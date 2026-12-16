@@ -147,7 +147,7 @@ export default async function FeedbackPage() {
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">Aguardando sua resposta</h2>
       {!pending.error && pendingCount === 0 && <EmptyState title="Tudo respondido" description="Nenhum feedback esperando resposta." />}
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {pending.data?.map((c) => (
           <li key={c.id}>
             <ListLink

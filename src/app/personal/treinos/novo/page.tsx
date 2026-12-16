@@ -43,7 +43,7 @@ export default async function CriarTreinoPage() {
         />
       )}
 
-      <ul className="grid gap-2 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
         {students?.map((s) => (
           <li key={s.id}>
             <ListLink href={`/personal/alunos/${s.id}/treinos/novo`}>

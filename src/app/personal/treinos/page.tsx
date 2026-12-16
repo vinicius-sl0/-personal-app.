@@ -46,13 +46,17 @@ export default async function MeusTreinosPage({ searchParams }: { searchParams: 
         title="Meus treinos"
         description="Todas as fichas de treino dos seus alunos."
         actions={
-          <Link href="/personal/treinos/novo" className={`${btnPrimaryCls} !h-11 !w-auto px-5 text-sm`}>
+          <Link href="/personal/treinos/novo" className={`${btnPrimaryCls} !hidden !h-11 !w-auto px-5 text-sm sm:!inline-flex`}>
             <Plus aria-hidden className="size-4" /> Criar treino
           </Link>
         }
       />
 
       <div className="space-y-4">
+        {/* no celular, o botão ocupa a largura toda, alinhado com as abas */}
+        <Link href="/personal/treinos/novo" className={`${btnPrimaryCls} !h-11 text-sm sm:!hidden`}>
+          <Plus aria-hidden className="size-4" /> Criar treino
+        </Link>
         <LinkTabs
           label="Filtrar fichas"
           active={status}
@@ -74,7 +78,7 @@ export default async function MeusTreinosPage({ searchParams }: { searchParams: 
           />
         )}
 
-        <ul className="grid gap-2 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {plans?.map((p) => {
             const s = STATUS[p.status] ?? STATUS.encerrado;
             const workouts = p.workouts?.[0]?.count ?? 0;
@@ -82,7 +86,7 @@ export default async function MeusTreinosPage({ searchParams }: { searchParams: 
               <li key={p.id}>
                 <ListLink href={`/personal/alunos/${p.student_id}/treinos/${p.id}`} aside={<Badge tone={s.tone} dot>{s.label}</Badge>}>
                   <span className="block truncate font-semibold">{p.name}</span>
-                  <span className="block truncate text-sm text-muted">
+                  <span className="block text-sm text-muted sm:truncate">
                     {p.students?.full_name ?? "Aluno"} · {workouts} {workouts === 1 ? "treino" : "treinos"} · criada em{" "}
                     {formatDate(p.created_at.slice(0, 10))}
                   </span>
