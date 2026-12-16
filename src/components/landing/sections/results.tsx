@@ -12,7 +12,7 @@ export default function Results({ index, results }: { index: number; results: Re
   return (
     <section id="resultados" aria-labelledby="resultados-title" className="relative scroll-mt-16 overflow-hidden py-24 sm:py-32">
       <div aria-hidden className={`absolute inset-0 ${s.gridBg}`} />
-      <div aria-hidden className="absolute -right-40 top-1/3 size-[36rem] rounded-full bg-[radial-gradient(closest-side,rgb(249_115_22/0.12),transparent)]" />
+      <div aria-hidden className="absolute -right-40 top-1/3 size-144 rounded-full bg-[radial-gradient(closest-side,rgb(249_115_22/0.12),transparent)]" />
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal>
