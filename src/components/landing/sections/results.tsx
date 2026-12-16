@@ -21,7 +21,7 @@ export default function Results({ index, results }: { index: number; results: Re
             index={index}
             label="Resultados"
             title="Resultados que falam por si."
-            description="Alunos que confiaram no processo. Publicados somente com a autorização de cada um. Arraste a divisória para comparar."
+            description="Alunos que confiaram no processo. Arraste a divisória para comparar."
           />
         </Reveal>
 
