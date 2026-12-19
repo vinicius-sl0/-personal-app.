@@ -19,6 +19,7 @@ import VolumeSummary from "@/components/volume-summary";
 import { plannedInput, type MuscleMap, type VolumeInput } from "@/lib/volume";
 import { btnPrimaryCls, btnSecondaryCls, cardCls, errorCls, inputCls, labelCls } from "@/lib/ui";
 import { Spinner } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
 import type { PlanFormState } from "./actions";
 import { planSchema, type ExerciseItemInput, type WorkoutInput } from "./schema";
 import ExerciseCard, { type EditorExercise } from "./exercise-card";
@@ -70,6 +71,7 @@ export default function PlanEditor({
   muscleMap?: MuscleMap; // grupos musculares de cada exercício (para o resumo de volume)
   secondaryWeight?: number;
 }) {
+  const toast = useToast();
   const [name, setName] = useState(initialPlan?.name ?? "");
   const [objective, setObjective] = useState(initialPlan?.objective ?? "");
   const [workouts, setWorkouts] = useState<Workout[]>(
@@ -134,10 +136,21 @@ export default function PlanEditor({
     setWorkouts(rest);
     setActiveKey(rest[Math.max(0, idx - 1)]?.key);
   }
-  function addExercise(exercise: ExerciseOption) {
-    const ex = emptyExercise(exercise.id);
-    updateActive((w) => ({ ...w, exercises: [...w.exercises, ex] }));
-    setOpenIds((s) => new Set(s).add(ex.uid));
+  function addExercises(list: ExerciseOption[]) {
+    const added = list.map((e) => emptyExercise(e.id));
+    updateActive((w) => ({ ...w, exercises: [...w.exercises, ...added] }));
+    // Só um? Já abre para editar. Vários entram fechados, para a lista não ficar enorme.
+    if (added.length === 1) setOpenIds((s) => new Set(s).add(added[0].uid));
+    toast.success(added.length === 1 ? "Exercício adicionado!" : `${added.length} exercícios adicionados!`);
+  }
+  function removeExercise(ex: EditorExercise, index: number) {
+    const key = active.key;
+    updateActive((w) => ({ ...w, exercises: w.exercises.filter((x) => x.uid !== ex.uid) }));
+    toast.undo(`${exerciseIndex[ex.exercise_id]?.name ?? "Exercício"} removido.`, () =>
+      setWorkouts((prev) =>
+        prev.map((w) => (w.key === key ? { ...w, exercises: [...w.exercises.slice(0, index), ex, ...w.exercises.slice(index)] } : w)),
+      ),
+    );
   }
   function patchExercise(uidToPatch: string, patch: Partial<ExerciseItemInput>) {
     updateActive((w) => ({ ...w, exercises: w.exercises.map((ex) => (ex.uid === uidToPatch ? { ...ex, ...patch } : ex)) }));
@@ -221,7 +234,7 @@ export default function PlanEditor({
 
             {active.exercises.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-line-strong px-4 py-8 text-center text-sm text-muted">
-                Nenhum exercício ainda. Busque abaixo e toque em “Adicionar”.
+                Nenhum exercício ainda. Toque em “Adicionar exercício” para escolher um ou vários.
               </p>
             ) : (
               <>
@@ -246,7 +259,7 @@ export default function PlanEditor({
                             })
                           }
                           onChange={(patch) => patchExercise(ex.uid, patch)}
-                          onRemove={() => updateActive((w) => ({ ...w, exercises: w.exercises.filter((x) => x.uid !== ex.uid) }))}
+                          onRemove={() => removeExercise(ex, i)}
                           onMove={(dir) => move(i, i + dir)}
                         />
                       ))}
@@ -261,7 +274,7 @@ export default function PlanEditor({
 
             <div className={`${cardCls} p-4`}>
               <p className="mb-3 text-sm font-semibold">Adicionar exercício ao {active.name || "treino"}</p>
-              <ExercisePicker exercises={exercises} onAdd={addExercise} />
+              <ExercisePicker exercises={exercises} onAdd={addExercises} />
             </div>
           </div>
 
@@ -296,7 +309,7 @@ export default function PlanEditor({
             </button>
           </form>
           <form action={submit(publishFormAction)}>
-            <button type="submit" disabled={pending} className={`${btnPrimaryCls} !h-11 sm:!w-auto sm:px-6`}>
+            <button type="submit" data-tour="publicar-ficha" disabled={pending} className={`${btnPrimaryCls} !h-11 sm:!w-auto sm:px-6`}>
               {publishPending ? (
                 <>
                   <Spinner /> Publicando...

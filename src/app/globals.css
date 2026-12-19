@@ -136,6 +136,8 @@
   --animate-slide-in-left: slide-in-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-page-in: page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards; /* entrada de página (padrão único) */
+  --animate-toast-in: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-new-item: new-item 1.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; /* item recém-criado numa lista */
   --animate-grow: grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; /* colunas/barras crescendo */
 }
 
@@ -167,6 +169,84 @@
   0% { transform: scale(0.9); opacity: 0; }
   60% { transform: scale(1.04); opacity: 1; }
   100% { transform: scale(1); }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  to { transform: translateX(100%); }
+}
+@keyframes new-item {
+  0% { opacity: 0; transform: translateY(12px) scale(0.98); box-shadow: 0 0 0 3px var(--brand-soft); border-color: var(--brand); }
+  25% { opacity: 1; transform: none; }
+  70% { box-shadow: 0 0 0 3px var(--brand-soft); border-color: var(--brand); }
+  100% { box-shadow: 0 0 0 3px transparent; }
+}
+@keyframes spotlight-pulse {
+  50% { transform: scale(1.03); }
+}
+@keyframes draw-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Janela (components/ui/modal.tsx): folha que sobe de baixo no celular, janela central a partir
+   de 768px. Só CSS: @starting-style anima a abertura e allow-discrete anima o fechamento. Em
+   navegador antigo abre e fecha sem animação. --kb = altura do teclado do celular. */
+.sheet {
+  --kb: 0px;
+  margin: auto auto var(--kb);
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(92dvh - var(--kb));
+  opacity: 1;
+  transform: translateY(100%);
+  transition: transform 220ms cubic-bezier(0.4, 0, 1, 1), opacity 220ms, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  transform: none;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms, display 360ms allow-discrete, overlay 360ms allow-discrete;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 220ms, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+.sheet[open]::backdrop { opacity: 1; }
+@starting-style {
+  .sheet[open] { transform: translateY(100%); }
+  .sheet[open]::backdrop { opacity: 0; }
+}
+@media (min-width: 768px) {
+  .sheet {
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: var(--sheet-w, 32rem);
+    max-height: 86dvh;
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .sheet[open] { opacity: 1; }
+  @starting-style {
+    .sheet[open] { opacity: 0; transform: scale(0.96); }
+  }
+}
+
+/* Bloco de "carregando" com um brilho passando. */
+.skeleton { position: relative; overflow: hidden; }
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+  opacity: 0.5;
+  animation: shimmer 1.2s infinite;
 }
 
 body {

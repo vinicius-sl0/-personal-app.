@@ -22,7 +22,7 @@ export default async function NovaFichaPage({
     supabase.from("students").select("id, full_name").eq("id", id).maybeSingle(),
     supabase
       .from("exercises")
-      .select("id, name, muscle_groups!exercises_primary_muscle_group_id_fkey(name), equipment(name)")
+      .select("id, name, muscle_groups!exercises_primary_muscle_group_id_fkey(name), equipment(name), exercise_media(kind, url)")
       .eq("is_archived", false)
       .order("name"),
   ]);
@@ -34,6 +34,7 @@ export default async function NovaFichaPage({
     name: e.name,
     muscle_group: e.muscle_groups?.name ?? null,
     equipment: e.equipment?.name ?? null,
+    video_url: e.exercise_media.find((m) => m.kind === "video")?.url ?? null,
   }));
   const exerciseIndex = Object.fromEntries(exercises.map((e) => [e.id, e]));
   // Para o "Resumo do treino" (volume por grupo muscular) dentro do editor.

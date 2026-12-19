@@ -1175,6 +1175,8 @@ export type Database = {
           feedback_reminder_dow: number
           feedback_reminder_enabled: boolean
           feedback_reminder_hour: number
+          onboarding_dismissed_at: string | null
+          onboarding_student_view_at: string | null
           profile_id: string
           secondary_muscle_weight: number
           updated_at: string
@@ -1190,6 +1192,8 @@ export type Database = {
           feedback_reminder_dow?: number
           feedback_reminder_enabled?: boolean
           feedback_reminder_hour?: number
+          onboarding_dismissed_at?: string | null
+          onboarding_student_view_at?: string | null
           profile_id: string
           secondary_muscle_weight?: number
           updated_at?: string
@@ -1204,6 +1208,8 @@ export type Database = {
           feedback_reminder_dow?: number
           feedback_reminder_enabled?: boolean
           feedback_reminder_hour?: number
+          onboarding_dismissed_at?: string | null
+          onboarding_student_view_at?: string | null
           profile_id?: string
           secondary_muscle_weight?: number
           updated_at?: string

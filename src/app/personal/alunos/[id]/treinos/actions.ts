@@ -111,7 +111,8 @@ export async function createPlan(
 
   revalidatePath(`/personal/alunos/${studentId}`);
   revalidatePath(`/personal/alunos/${studentId}/treinos`);
-  redirect(`/personal/alunos/${studentId}/treinos/${result.planId}`);
+  revalidatePath("/personal", "layout"); // barra de primeiros passos
+  redirect(`/personal/alunos/${studentId}/treinos/${result.planId}?salvo=${status}`);
 }
 
 export async function updatePlan(
@@ -135,7 +136,8 @@ export async function updatePlan(
   revalidatePath(`/personal/alunos/${studentId}`);
   revalidatePath(`/personal/alunos/${studentId}/treinos`);
   revalidatePath(`/personal/alunos/${studentId}/treinos/${planId}`);
-  redirect(`/personal/alunos/${studentId}/treinos/${planId}`);
+  revalidatePath("/personal", "layout"); // barra de primeiros passos
+  redirect(`/personal/alunos/${studentId}/treinos/${planId}?salvo=${status}`);
 }
 
 export async function archivePlan(formData: FormData) {

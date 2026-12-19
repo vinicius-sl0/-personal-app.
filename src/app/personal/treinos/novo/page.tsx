@@ -44,8 +44,8 @@ export default async function CriarTreinoPage() {
       )}
 
       <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
-        {students?.map((s) => (
-          <li key={s.id}>
+        {students?.map((s, i) => (
+          <li key={s.id} data-tour={i === 0 ? "escolher-aluno" : undefined} className="rounded-2xl">
             <ListLink href={`/personal/alunos/${s.id}/treinos/novo`}>
               <span className="flex items-center gap-3">
                 <Avatar name={s.full_name} />

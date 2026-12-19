@@ -27,6 +27,8 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { EmptyState, ErrorState } from "@/components/ui/states";
+import { SetupGuide } from "@/components/onboarding/setup-guide";
+import { loadOnboarding } from "@/lib/onboarding";
 import ColumnChart from "@/components/charts/column-chart";
 
 export const metadata = { title: "Dashboard" };
@@ -47,7 +49,7 @@ export default async function PersonalDashboard() {
   const weekStart = currentWeekStart();
 
   // Tudo já filtrado pela RLS (só os alunos deste Personal).
-  const [studentsRes, sessionsRes, pendingRes, assessmentsRes, plansRes, unread] = await Promise.all([
+  const [studentsRes, sessionsRes, pendingRes, assessmentsRes, plansRes, unread, onboarding] = await Promise.all([
     supabase.from("students").select("id, full_name, status, training_days, start_date").neq("status", "arquivado").order("full_name"),
     supabase
       .from("workout_sessions")
@@ -63,6 +65,7 @@ export default async function PersonalDashboard() {
     supabase.from("assessments").select("id, student_id, assessed_at, students(full_name)").order("assessed_at", { ascending: false }).limit(5),
     supabase.from("workout_plans").select("student_id").eq("status", "ativo").eq("is_template", false),
     unreadConversationIds(supabase, profile.id),
+    loadOnboarding(profile.id),
   ]);
 
   const error = studentsRes.error ?? sessionsRes.error;
@@ -128,6 +131,8 @@ export default async function PersonalDashboard() {
       />
 
       {error && <ErrorState message={`Não foi possível carregar o resumo: ${error.message}`} />}
+
+      {onboarding && <SetupGuide steps={onboarding} />}
 
       <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatCard label="Total de alunos" value={students.length} icon={<Users className="size-4" />} href="/personal/alunos" />

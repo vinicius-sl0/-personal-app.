@@ -5,20 +5,10 @@
 //   • arquivo de vídeo (.mp4, .webm, .mov) → player do próprio navegador
 //   • outros sites → não dá para embutir com segurança: link para abrir em nova aba
 import { PlayCircle } from "lucide-react";
-
-type Source = { kind: "iframe"; src: string } | { kind: "file"; src: string } | { kind: "link"; src: string };
-
-function detect(url: string): Source {
-  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([\w-]{11})/);
-  if (yt) return { kind: "iframe", src: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&playsinline=1&modestbranding=1` };
-  const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vimeo) return { kind: "iframe", src: `https://player.vimeo.com/video/${vimeo[1]}?dnt=1&playsinline=1` };
-  if (/^https?:\/\/.+\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url)) return { kind: "file", src: url };
-  return { kind: "link", src: url };
-}
+import { videoSource } from "@/lib/video";
 
 export default function ExerciseVideo({ url, title }: { url: string; title: string }) {
-  const source = detect(url);
+  const source = videoSource(url);
 
   if (source.kind === "iframe") {
     return (

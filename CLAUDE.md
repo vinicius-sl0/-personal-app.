@@ -439,6 +439,20 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   `team-hydration-chart.tsx` (cliente). Módulo Nutrição completo (etapas 1–3).
   **Fuso do `students.start_date` (migração 20261206000002)**: o padrão era `current_date` (UTC) → aluno
   cadastrado entre 21h e 0h ficava com início "amanhã" (e o teste do lembrete de Feedback falhava nesse horário).
+- **Interações (2026-12-19, a partir de `script-interacoes-ux.md`; SEM biblioteca nova)**: `ui/modal.tsx` = folha que
+  sobe no celular (arrasta para fechar, `--kb` = teclado) e janela central ≥768px, animada só por CSS (`.sheet` no
+  `globals.css`, `@starting-style`); foco inicial com `data-autofocus` (o `autoFocus` do React não serve: o campo já
+  existe antes de abrir). Um `<dialog>` nunca deve ser filho direto do `#conteudo` (a animação de página pega nele).
+  Toasts descem do topo; `toast.undo(msg, fn)` = "Desfazer" por 5 s; depois de `redirect`, use `?salvo=chave` +
+  `components/saved-toast.tsx`. Confetes: `lib/celebrate.ts` (canvas próprio). Cadastro de aluno é folha em
+  `/personal/alunos` (`students-screen.tsx`; `/personal/alunos/novo` redireciona para `?novo=1`).
+  Exercícios: `exercise-cover.tsx` (capa = miniatura do YouTube em `i.ytimg.com`; vídeo em loop só para ARQUIVO
+  .mp4/.webm, porque o YouTube não fornece clipe), `exercise-catalog.tsx` (busca sem acento + chips, filtro na tela),
+  `exercise-picker.tsx` (escolhe vários). Na tela do ALUNO o vídeo continua sem tocar sozinho (decisão mantida).
+  **Primeiros passos** (migração 20261219000001, colunas `personal_profiles.onboarding_*`): 4 passos calculados em
+  `lib/onboarding.ts` (aluno, ficha, publicar, ver como aluno); barra no layout do Personal, cartão no Dashboard,
+  destaque por `data-tour="..."`. Sem a migração o guia só não aparece. "Ver como aluno" =
+  `/personal/alunos/[id]/visao` (ficha publicada, leitura com a sessão do Personal).
 - **Metas do aluno (2026-12-03, migração 20261203000001_metas.sql)**: tabela `student_goals` (tipo
   `goal_kind`: frequencia/carga/medida/manual). SÓ o Personal cria/edita/pausa/exclui
   (`/personal/alunos/[id]/metas`, `actions.ts` com Zod); o aluno só lê (RLS `can_access_student`).

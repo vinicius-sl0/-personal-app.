@@ -168,6 +168,7 @@ export default function AppShell({
   roleLabel,
   homeHref,
   notificationsHref,
+  banner,
   children,
 }: {
   items: NavItem[];
@@ -175,6 +176,7 @@ export default function AppShell({
   roleLabel: string;
   homeHref: string;
   notificationsHref: string;
+  banner?: React.ReactNode; // faixa fixa abaixo do topo (guia de primeiros passos)
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -251,6 +253,7 @@ export default function AppShell({
         <div className="sticky top-0 z-20 hidden h-14 items-center justify-end gap-2 border-b border-line bg-surface/85 px-8 backdrop-blur lg:flex">
           <NotificationBell href={notificationsHref} />
         </div>
+        {banner}
         <main id="conteudo" key={pathname} className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>

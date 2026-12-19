@@ -114,7 +114,7 @@ function FoodFormModal({ food, onClose }: { food: FoodRow | null; onClose: () =>
         {food && <input type="hidden" name="id" value={food.id} />}
         <label className="block space-y-1.5">
           <span className={labelCls}>Nome</span>
-          <input name="name" required maxLength={80} defaultValue={food?.name} placeholder="Ex.: Frango grelhado" className={inputCls} autoFocus />
+          <input name="name" required maxLength={80} defaultValue={food?.name} placeholder="Ex.: Frango grelhado" className={inputCls} data-autofocus />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5">

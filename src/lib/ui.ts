@@ -11,7 +11,7 @@ export const inputCls =
 export const labelCls = "text-sm font-medium text-strong";
 
 export const btnBase =
-  "inline-flex select-none items-center justify-center gap-2 rounded-[10px] font-display font-semibold tracking-[0.01em] transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex select-none items-center justify-center gap-2 rounded-[10px] font-display font-semibold tracking-[0.01em] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50";
 
 // Laranja da marca com texto preto (contraste 7:1). Brilho fino na borda de cima em vez de
 // sombra colorida: dá o aspecto de peça "usinada", sem parecer botão de template.

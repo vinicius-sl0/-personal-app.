@@ -14,7 +14,7 @@ export function EmptyState({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center">
+    <div className="flex animate-slide-up flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center">
       <span aria-hidden className="mb-3 grid size-11 place-items-center rounded-2xl bg-subtle text-muted">
         {icon ?? <Inbox className="size-5" />}
       </span>
@@ -38,9 +38,34 @@ export function ErrorState({ title = "Algo deu errado", message }: { title?: str
   );
 }
 
-// Estado de CARREGANDO: blocos pulsando no formato do conteúdo.
+// Estado de CARREGANDO: blocos com brilho no formato do conteúdo.
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden className={`animate-pulse rounded-xl bg-subtle-strong ${className}`} />;
+  return <div aria-hidden className={`skeleton rounded-xl bg-subtle-strong ${className}`} />;
+}
+
+// Lista com miniatura (ex.: biblioteca de exercícios).
+export function ListSkeleton({ rows = 7 }: { rows?: number }) {
+  return (
+    <div role="status" aria-label="Carregando" className="space-y-3">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-12 w-full" />
+      <div className="flex gap-2 overflow-hidden">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} className="h-9 w-24 shrink-0 !rounded-full" />
+        ))}
+      </div>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className={`${cardCls} flex items-center gap-3 p-3`}>
+          <Skeleton className="size-16 shrink-0" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-3 w-2/5" />
+          </div>
+        </div>
+      ))}
+      <span className="sr-only">Carregando...</span>
+    </div>
+  );
 }
 
 export function PageSkeleton() {

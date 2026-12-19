@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { LayoutGrid, Rows3, Search, Users } from "lucide-react";
 import { formatDate, todayIso } from "@/lib/assessment";
-import { cardCls, inputCls } from "@/lib/ui";
+import { btnPrimaryCls, cardCls, inputCls } from "@/lib/ui";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/states";
@@ -56,7 +56,23 @@ function since(iso: string | null) {
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export default function StudentsBrowser({ students }: { students: StudentRow[] }) {
+export default function StudentsBrowser({
+  students,
+  highlightId,
+  onCreate,
+}: {
+  students: StudentRow[];
+  highlightId?: string; // aluno recém-criado: rola até ele e destaca
+  onCreate: () => void;
+}) {
+  // A lista nova pode chegar um instante depois do aviso de criado: espera o aluno estar nela.
+  const arrived = !!highlightId && students.some((s) => s.id === highlightId);
+  useEffect(() => {
+    if (!arrived) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(`aluno-${highlightId}`)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+  }, [arrived, highlightId]);
+
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("todos");
   const [sort, setSort] = useState<(typeof SORTS)[number]["key"]>("nome");
@@ -155,8 +171,15 @@ export default function StudentsBrowser({ students }: { students: StudentRow[] }
       {list.length === 0 ? (
         <EmptyState
           icon={<Users className="size-5" />}
-          title={students.length === 0 ? "Nenhum aluno ainda" : "Nenhum aluno encontrado"}
-          description={students.length === 0 ? "Clique em “Novo aluno” para cadastrar o primeiro." : "Tente outra busca ou outro filtro."}
+          title={students.length === 0 ? "Você ainda não tem alunos" : "Nenhum aluno encontrado"}
+          description={students.length === 0 ? "Cadastre seu primeiro aluno para montar treinos e acompanhar a evolução." : "Tente outra busca ou outro filtro."}
+          action={
+            students.length === 0 && (
+              <button type="button" onClick={onCreate} className={`${btnPrimaryCls} !h-11 !w-auto px-5 text-sm`}>
+                Criar aluno
+              </button>
+            )
+          }
         />
       ) : view === "tabela" ? (
         <div className={`${cardCls} overflow-x-auto`}>
@@ -198,7 +221,11 @@ export default function StudentsBrowser({ students }: { students: StudentRow[] }
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((s) => (
-            <li key={s.id} className={`${cardCls} flex flex-col p-4 transition hover:border-line-strong`}>
+            <li
+              key={s.id}
+              id={`aluno-${s.id}`}
+              className={`${cardCls} flex flex-col p-4 transition hover:border-line-strong ${s.id === highlightId ? "animate-new-item" : ""}`}
+            >
               <Link href={`/personal/alunos/${s.id}`} className="group flex items-start gap-3">
                 <Avatar name={s.name} />
                 <span className="min-w-0 flex-1">

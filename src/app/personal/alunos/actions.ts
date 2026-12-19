@@ -9,6 +9,7 @@ import { isMinor } from "@/lib/utils";
 
 export type StudentFormState = {
   error?: string;
+  studentId?: string;
   inviteUrl?: string;
   studentName?: string;
 };
@@ -102,7 +103,7 @@ export async function createStudent(
     return { error: "Não foi possível cadastrar o aluno. Tente novamente." };
   }
 
-  revalidatePath("/personal/alunos");
+  revalidatePath("/personal", "layout"); // lista de alunos, dashboard e barra de primeiros passos
 
   const invite = await issueInvite(student.id, profile.id);
   if ("error" in invite) {
@@ -112,7 +113,7 @@ export async function createStudent(
     };
   }
 
-  return { inviteUrl: invite.url, studentName: student.full_name };
+  return { studentId: student.id, inviteUrl: invite.url, studentName: student.full_name };
 }
 
 export async function regenerateInvite(

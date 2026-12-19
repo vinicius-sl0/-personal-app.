@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BarChart3, CalendarCheck, Camera, Droplets, Dumbbell, Mail, MessageSquareText, MessagesSquare, Phone, Plus, Ruler, Target } from "lucide-react";
+import { BarChart3, CalendarCheck, Camera, Droplets, Dumbbell, Eye, Mail, MessageSquareText, MessagesSquare, Phone, Plus, Ruler, Target } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
-import { btnPrimaryCls } from "@/lib/ui";
+import { btnPrimaryCls, btnSecondaryCls } from "@/lib/ui";
 import { formatDate } from "@/lib/assessment";
 import { trainingDaysText } from "@/lib/attendance";
 import { currentWeekStart } from "@/lib/feedback";
@@ -100,6 +100,9 @@ export default async function AlunoDetalhePage({ params }: { params: Promise<{ i
             )}
           </div>
         </div>
+        <Link href={`/personal/alunos/${id}/visao`} data-tour="ver-como-aluno" className={`${btnSecondaryCls} self-start`}>
+          <Eye aria-hidden className="size-4" /> Ver como aluno
+        </Link>
       </div>
 
       {overview.error && <ErrorState message={`Parte do painel de treinos não carregou: ${overview.error}`} />}

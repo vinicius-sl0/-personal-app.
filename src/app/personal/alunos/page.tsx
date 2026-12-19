@@ -1,17 +1,16 @@
-import Link from "next/link";
-import { UserPlus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { localDate } from "@/lib/attendance";
-import { btnPrimaryCls } from "@/lib/ui";
 import { PageHeader } from "@/components/ui/page-header";
 import { ErrorState } from "@/components/ui/states";
-import StudentsBrowser, { type StudentRow } from "./students-browser";
+import StudentsScreen from "./students-screen";
+import type { StudentRow } from "./students-browser";
 
 export const metadata = { title: "Alunos" };
 
-export default async function AlunosPage() {
+export default async function AlunosPage({ searchParams }: { searchParams: Promise<{ novo?: string }> }) {
   await requireRole("personal");
+  const { novo } = await searchParams;
   const supabase = await createClient();
 
   // A RLS devolve somente os alunos (e registros) deste Personal.
@@ -38,22 +37,13 @@ export default async function AlunosPage() {
     lastAssessment: lastAssessment.get(s.id) ?? null,
   }));
 
-  return (
-    <>
-      <PageHeader
-        title="Seus alunos"
-        description="Busque, filtre e acompanhe cada aluno."
-        actions={
-          <Link href="/personal/alunos/novo" className={`${btnPrimaryCls} !h-11 !w-auto px-5 text-sm`}>
-            <UserPlus aria-hidden className="size-4" /> Novo aluno
-          </Link>
-        }
-      />
-      {studentsRes.error ? (
+  if (studentsRes.error) {
+    return (
+      <>
+        <PageHeader title="Seus alunos" />
         <ErrorState message={`Não foi possível carregar os alunos: ${studentsRes.error.message}`} />
-      ) : (
-        <StudentsBrowser students={rows} />
-      )}
-    </>
-  );
+      </>
+    );
+  }
+  return <StudentsScreen students={rows} startOpen={novo === "1"} />;
 }

@@ -2,15 +2,18 @@ import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { unreadCounts } from "@/lib/notification-data";
 import { NotificationCountsProvider } from "@/components/notification-badges";
+import { OnboardingBar } from "@/components/onboarding/onboarding-bar";
+import { loadOnboarding } from "@/lib/onboarding";
 import AppShell, { type NavItem } from "@/components/app-shell";
 
 export default async function PersonalLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireRole("personal");
   const supabase = await createClient();
-  const [counts, { count: pendingFeedbacks }, { count: newLeads }] = await Promise.all([
+  const [counts, { count: pendingFeedbacks }, { count: newLeads }, onboarding] = await Promise.all([
     unreadCounts(supabase, profile.id),
     supabase.from("weekly_checkins").select("id", { count: "exact", head: true }).is("replied_at", null),
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "novo"),
+    loadOnboarding(profile.id),
   ]);
 
   const nav: NavItem[] = [
@@ -52,6 +55,7 @@ export default async function PersonalLayout({ children }: { children: React.Rea
         roleLabel="Personal Trainer"
         homeHref="/personal"
         notificationsHref="/personal/notificacoes"
+        banner={onboarding && <OnboardingBar steps={onboarding} />}
       >
         {children}
       </AppShell>

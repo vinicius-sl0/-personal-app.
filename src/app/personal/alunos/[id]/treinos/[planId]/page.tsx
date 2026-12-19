@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { loadMuscleMap, loadSecondaryWeight } from "@/lib/volume-data";
+import { SavedToast } from "@/components/saved-toast";
 import PlanEditor from "../plan-editor";
 import { updatePlan, archivePlan } from "../actions";
 import { PLAN_STATUS_LABEL } from "@/lib/workout-labels";
@@ -31,7 +32,7 @@ export default async function FichaPage({
       .maybeSingle(),
     supabase
       .from("exercises")
-      .select("id, name, muscle_groups!exercises_primary_muscle_group_id_fkey(name), equipment(name)")
+      .select("id, name, muscle_groups!exercises_primary_muscle_group_id_fkey(name), equipment(name), exercise_media(kind, url)")
       .eq("is_archived", false)
       .order("name"),
   ]);
@@ -51,6 +52,7 @@ export default async function FichaPage({
     name: e.name,
     muscle_group: e.muscle_groups?.name ?? null,
     equipment: e.equipment?.name ?? null,
+    video_url: e.exercise_media.find((m) => m.kind === "video")?.url ?? null,
   }));
   const exerciseIndex = Object.fromEntries(exercises.map((e) => [e.id, e]));
   // Para o "Resumo do treino" (volume por grupo muscular) dentro do editor.
@@ -91,6 +93,7 @@ export default async function FichaPage({
 
   return (
     <section>
+      <SavedToast messages={{ rascunho: "Rascunho salvo!", ativo: "Ficha publicada!" }} />
       <PageHeader
         eyebrow={`Ficha de ${student.full_name}`}
         title={

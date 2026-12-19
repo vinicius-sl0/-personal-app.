@@ -1,16 +1,6 @@
-import StudentForm from "./student-form";
-import { PageHeader } from "@/components/ui/page-header";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Novo aluno" };
-
+// O cadastro agora abre numa folha por cima da lista. O endereço antigo continua valendo.
 export default function NovoAlunoPage() {
-  return (
-    <section className="space-y-4">
-      <PageHeader
-        back={{ href: "/personal/alunos", label: "Voltar" }}
-        title="Novo aluno"
-      />
-      <StudentForm />
-    </section>
-  );
+  redirect("/personal/alunos?novo=1");
 }
