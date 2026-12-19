@@ -84,7 +84,7 @@ export type PlayingVideo = { name: string; url: string; detail?: string };
 export function VideoSheet({ video, onClose }: { video: PlayingVideo | null; onClose: () => void }) {
   return (
     <Modal open={!!video} onClose={onClose} title={video?.name ?? "Vídeo"} wide>
-      {video && <ExerciseVideo url={video.url} title={video.name} />}
+      {video && <ExerciseVideo url={video.url} title={video.name} tall />}
       {video?.detail && <p className="mt-3 text-sm text-muted">{video.detail}</p>}
     </Modal>
   );

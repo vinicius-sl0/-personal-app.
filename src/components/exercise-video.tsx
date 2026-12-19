@@ -5,14 +5,15 @@
 //   • arquivo de vídeo (.mp4, .webm, .mov) → player do próprio navegador
 //   • outros sites → não dá para embutir com segurança: link para abrir em nova aba
 import { PlayCircle } from "lucide-react";
-import { videoSource } from "@/lib/video";
+import { videoSource, videoThumb } from "@/lib/video";
 
-export default function ExerciseVideo({ url, title }: { url: string; title: string }) {
+// `tall`: Shorts (vídeo em pé) ganham um quadro em pé, quase da altura da tela. Usado na folha de vídeo.
+export default function ExerciseVideo({ url, title, tall = false }: { url: string; title: string; tall?: boolean }) {
   const source = videoSource(url);
 
   if (source.kind === "iframe") {
     return (
-      <div className="aspect-video w-full overflow-hidden rounded-2xl border border-line bg-black">
+      <div className={`${tall && videoThumb(url)?.vertical ? "mx-auto aspect-[9/16] h-[62dvh] max-w-full" : "aspect-video w-full"} overflow-hidden rounded-2xl border border-line bg-black`}>
         <iframe
           src={source.src}
           title={`Vídeo: ${title}`}

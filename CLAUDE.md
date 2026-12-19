@@ -443,6 +443,8 @@ preenche; o visitante nem tem permissão na coluna) — por isso a conversão de
   sobe no celular (arrasta para fechar, `--kb` = teclado) e janela central ≥768px, animada só por CSS (`.sheet` no
   `globals.css`, `@starting-style`); foco inicial com `data-autofocus` (o `autoFocus` do React não serve: o campo já
   existe antes de abrir). Um `<dialog>` nunca deve ser filho direto do `#conteudo` (a animação de página pega nele).
+  O corpo do modal usa `flex-auto`, NUNCA `flex-1`: no Safari até o iOS 18.0 o `flex-1` zera a altura (a folha abria
+  só com o título). Mexeu em modal/altura? Teste também no WebKit antigo (Playwright 1.48), não só no Edge.
   Toasts descem do topo; `toast.undo(msg, fn)` = "Desfazer" por 5 s; depois de `redirect`, use `?salvo=chave` +
   `components/saved-toast.tsx`. Confetes: `lib/celebrate.ts` (canvas próprio). Cadastro de aluno é folha em
   `/personal/alunos` (`students-screen.tsx`; `/personal/alunos/novo` redireciona para `?novo=1`).
