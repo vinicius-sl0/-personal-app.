@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { deleteMessage, fetchMessages, fetchOtherLastRead, markConversationRead, sendMessage } from "@/lib/chat-actions";
@@ -34,6 +34,8 @@ function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
   return [...byId.values()].sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
+const noSubscribe = () => () => {}; // o suporte a gravação não muda com a página aberta
+
 export default function ChatRoom({
   conversationId,
   myId,
@@ -65,7 +67,8 @@ export default function ChatRoom({
   const [image, setImage] = useState<LocalFile | null>(null); // foto escolhida, antes de enviar
   const [preparing, setPreparing] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [canRecord] = useState(() => recordingSupported());
+  // O servidor não sabe se o aparelho grava áudio: supõe que sim (quase todos) e o navegador confirma.
+  const canRecord = useSyncExternalStore(noSubscribe, recordingSupported, () => true);
   // "Hoje"/"Ontem" dos separadores de dia (calculado uma vez, ao abrir a conversa).
   const [days] = useState(() => {
     const fmt = (t: number) => new Date(t).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
