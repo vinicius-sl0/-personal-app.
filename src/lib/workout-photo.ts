@@ -71,104 +71,63 @@ export function cropToPhoto(source: CanvasImageSource, width: number, height: nu
   return canvas;
 }
 
-export type PhotoAssets = { font: string; brand: string; logo: HTMLImageElement | null };
+export type PhotoAssets = { font: string; logo: HTMLImageElement | null };
 
-export async function loadPhotoAssets(): Promise<PhotoAssets> {
-  const css = getComputedStyle(document.documentElement);
-  const font = `${css.getPropertyValue("--font-saira").trim() || "system-ui"}, system-ui, sans-serif`;
-  const brand = css.getPropertyValue("--brand").trim();
-  await Promise.all([document.fonts.load(`700 80px ${font}`), document.fonts.load(`600 40px ${font}`)]).catch(() => {});
-  let logo: HTMLImageElement | null = null;
-  if (BRAND.logo) {
-    const img = new Image();
-    img.src = BRAND.logo.src;
-    logo = await img.decode().then(() => img, () => null);
-  }
-  return { font, brand, logo };
+const LOGO = "/foto-treino-mf.webp"; // recorte da arte em material/ (scripts/preparar-fotos.mjs)
+
+export async function loadPhotoAssets(font: string): Promise<PhotoAssets> {
+  const weights = [500, 600, 700].map((w) => document.fonts.load(`${w} 40px ${font}`, "Duração ≈"));
+  await Promise.all(weights).catch(() => {}); // sem a fonte, usa a do aparelho
+  const img = new Image();
+  img.src = LOGO;
+  const logo = await img.decode().then(() => img, () => null);
+  return { font, logo };
 }
 
-// Quebra em até `max` linhas; o que não couber termina com "…".
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: number) {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(/\s+/)) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(next).width > width) {
-      lines.push(line);
-      line = word;
-    } else line = next;
-  }
-  lines.push(line);
-  const shown = lines.slice(0, max);
-  if (lines.length > max) shown[max - 1] += "…";
-  return shown.map((l) => {
-    let s = l;
-    while (ctx.measureText(s).width > width && s.length > 2) s = `${s.slice(0, -2)}…`;
-    return s;
-  });
-}
+// Desenho conforme a arte do Personal ("Filtro MF musculacao", 1080×1920): textos brancos centralizados
+// com sombra suave, monograma MF e nome embaixo. As medidas são as da arte.
+export function drawOverlay(ctx: CanvasRenderingContext2D, summary: SessionSummary, { font, logo }: PhotoAssets) {
+  const CX = PHOTO_W / 2;
+  const BLOCK = 189; // distância entre um dado e o próximo
+  const stat = (label: string) => summary.stats.find((s) => s.label === label)?.value;
+  const duration = stat("Duração")?.replace(/ (h|min)/g, "$1"); // "1h 12min"
+  const calories = stat("Calorias");
+  const items = [
+    { label: "Treino", value: "Musculação" },
+    ...(duration ? [{ label: "Duração", value: duration }] : []),
+    ...(calories ? [{ label: "Calorias", value: calories }] : []),
+  ];
 
-export function drawOverlay(ctx: CanvasRenderingContext2D, summary: SessionSummary, { font, brand, logo }: PhotoAssets) {
-  const M = 80;
-  const W = PHOTO_W - M * 2;
-  const shade = (y0: number, y1: number, from: number, to: number) => {
-    const g = ctx.createLinearGradient(0, y0, 0, y1);
-    g.addColorStop(0, `rgb(0 0 0 / ${from})`);
-    g.addColorStop(1, `rgb(0 0 0 / ${to})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, y0, PHOTO_W, y1 - y0);
-  };
-  shade(0, 420, 0.6, 0);
-  shade(860, 1400, 0, 0.72);
-  shade(1400, PHOTO_H, 0.72, 0.88);
+  ctx.save();
+  ctx.fillStyle = "#fff";
   ctx.textBaseline = "alphabetic";
+  ctx.shadowColor = "rgb(0 0 0 / 0.45)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 2;
 
-  // Topo: marca e data
-  let x = M;
-  if (logo) {
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.roundRect?.(M, 110, 120, 120, 28);
-    ctx.fill();
-    ctx.drawImage(logo, M + 8, 118, 104, 104);
-    x += 148;
-  }
-  ctx.fillStyle = "#fff";
-  ctx.font = `700 48px ${font}`;
-  ctx.fillText(BRAND.name, x, 164);
-  ctx.globalAlpha = 0.85;
-  ctx.font = `600 36px ${font}`;
-  ctx.fillText(summary.dateLabel, x, 214);
-  ctx.globalAlpha = 1;
-
-  // Embaixo, montado de baixo para cima: números em 2 colunas, nome do treino e título
-  const rows = Math.ceil(summary.stats.length / 2);
-  let y = PHOTO_H - 170 - rows * 170;
-  summary.stats.forEach((s, i) => {
-    const sx = M + (i % 2) * (W / 2 + 20);
-    const sy = y + Math.floor(i / 2) * 170 + 90;
-    ctx.fillStyle = "#fff";
-    let size = 84;
-    do ctx.font = `700 ${size}px ${font}`;
-    while (ctx.measureText(s.value).width > W / 2 - 20 && (size -= 4) > 40);
-    ctx.fillText(s.value, sx, sy);
-    ctx.globalAlpha = 0.8;
-    ctx.font = `600 36px ${font}`;
-    ctx.fillText(s.label, sx, sy + 48);
-    ctx.globalAlpha = 1;
+  // De baixo para cima: se faltar um dado, os outros continuam junto do monograma.
+  ctx.textAlign = "center";
+  items.reverse().forEach((it, i) => {
+    const y = 1250 - i * BLOCK;
+    ctx.font = `500 34px ${font}`;
+    ctx.fillText(it.label, CX, y - 85);
+    ctx.font = `700 84px ${font}`;
+    ctx.fillText(it.value, CX, y);
   });
-  ctx.fillStyle = brand;
-  ctx.fillRect(M, y - 20, 120, 8);
-  ctx.fillStyle = "#fff";
-  ctx.font = `700 92px ${font}`;
-  const title = wrap(ctx, summary.name, W, 2);
-  y -= 66;
-  for (const line of title.reverse()) {
-    ctx.fillText(line, M, y);
-    y -= 100;
+
+  // Nome com letras espaçadas, letra por letra (ctx.letterSpacing não existe em todo Safari).
+  const SPACING = 7;
+  const letters = [...BRAND.name.toUpperCase()];
+  ctx.font = `600 34.5px ${font}`;
+  ctx.textAlign = "left";
+  let x = CX - (letters.reduce((n, l) => n + ctx.measureText(l).width, 0) + SPACING * (letters.length - 1)) / 2;
+  for (const l of letters) {
+    ctx.fillText(l, x, 1616);
+    x += ctx.measureText(l).width + SPACING;
   }
-  ctx.font = `600 44px ${font}`;
-  ctx.fillText("Treino concluído", M, y);
+  ctx.restore();
+
+  if (logo) ctx.drawImage(logo, 380, 1335); // a sombra já vem no recorte
 }
 
 export async function composePhoto(photo: HTMLCanvasElement, ops: Op[], summary: SessionSummary, assets: PhotoAssets) {

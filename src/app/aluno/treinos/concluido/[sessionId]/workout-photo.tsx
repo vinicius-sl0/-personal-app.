@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Inter } from "next/font/google";
 import { Camera, Download, ImagePlus, Loader2, RotateCcw, Share2, SwitchCamera, X } from "lucide-react";
 import { btnPrimaryCls, btnSecondaryCls } from "@/lib/ui";
 import type { SessionSummary } from "@/lib/session-summary";
 import { composePhoto, cropToPhoto, cssFilter, drawOverlay, FILTERS, loadPhotoAssets, PHOTO_H, PHOTO_W, type PhotoAssets } from "@/lib/workout-photo";
+
+// Fonte da arte da foto; só esta tela usa, por isso não é pré-carregada.
+const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"], preload: false });
 
 const roundBtnCls =
   "grid size-12 shrink-0 place-items-center rounded-full bg-black/50 text-white transition-[background-color,scale] duration-150 hover:bg-black/70 active:scale-95 disabled:opacity-40";
@@ -49,7 +53,7 @@ function PhotoCamera({ summary, onClose }: { summary: SessionSummary; onClose: (
     const d = dialog.current;
     if (d && !d.open) d.showModal();
     let alive = true;
-    loadPhotoAssets().then((a) => alive && setAssets(a));
+    loadPhotoAssets(inter.style.fontFamily).then((a) => alive && setAssets(a));
     return () => {
       alive = false;
     };

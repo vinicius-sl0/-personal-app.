@@ -7,6 +7,7 @@
 //   material/personal.jpg              → public/landing/personal.webp   (foto do "Sobre")
 //   material/personal-2.jpg            → public/landing/personal-2.webp (primeira tela)
 //   material/monograma.png             → public/landing/monograma.webp  (MF transparente)
+//   material/Filtro MF musculacao.png → public/foto-treino-mf.webp (monograma da foto do treino)
 //   material/logo.png  (ou .svg)       → public/logo.png / logo.svg (logo completo)
 //   material/logo-icone.png (opcional) → public/logo-icone.png + ícones do app (src/app/icon.png,
 //                                        apple-icon.png e public/icons/ do app instalável); sem
@@ -67,6 +68,15 @@ async function main() {
       .resize({ width: 900, height: 900, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 85 })
       .toFile(dest);
+    done.push({ arquivo: path.relative(ROOT, dest), largura: info.width, altura: info.height, kb: Math.round(info.size / 1024) });
+  }
+
+  // Foto do treino (src/lib/workout-photo.ts): da arte 1080×1920 só o monograma é usado como imagem;
+  // os textos são escritos pelo app com os números de cada treino.
+  const filtro = find(IN, "filtro mf musculacao");
+  if (filtro) {
+    const dest = path.join(OUT, "foto-treino-mf.webp");
+    const info = await sharp(filtro).extract({ left: 380, top: 1335, width: 320, height: 240 }).webp({ lossless: true }).toFile(dest);
     done.push({ arquivo: path.relative(ROOT, dest), largura: info.width, altura: info.height, kb: Math.round(info.size / 1024) });
   }
 
