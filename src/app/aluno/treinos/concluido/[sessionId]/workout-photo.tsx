@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Inter } from "next/font/google";
-import { Camera, Download, ImagePlus, Loader2, RotateCcw, Share2, SwitchCamera, X } from "lucide-react";
+import { Camera, Download, ImagePlus, Loader2, RotateCcw, SwitchCamera, X } from "lucide-react";
 import { btnPrimaryCls, btnSecondaryCls } from "@/lib/ui";
 import type { SessionSummary } from "@/lib/session-summary";
 import { composePhoto, cropToPhoto, cssFilter, drawOverlay, FILTERS, loadPhotoAssets, PHOTO_H, PHOTO_W, type PhotoAssets } from "@/lib/workout-photo";
@@ -12,6 +12,16 @@ const inter = Inter({ subsets: ["latin"], weight: ["500", "600", "700"], preload
 
 const roundBtnCls =
   "grid size-12 shrink-0 place-items-center rounded-full bg-black/50 text-white transition-[background-color,scale] duration-150 hover:bg-black/70 active:scale-95 disabled:opacity-40";
+
+function InstagramIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-5 shrink-0 max-[359px]:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M17.3 6.7h.01" strokeWidth="2.6" />
+    </svg>
+  );
+}
 
 // Botão + câmera em tela cheia. A câmera só liga depois do toque; a foto fica no aparelho.
 export function WorkoutPhoto({ summary }: { summary: SessionSummary }) {
@@ -47,6 +57,8 @@ function PhotoCamera({ summary, onClose }: { summary: SessionSummary; onClose: (
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState(FILTERS[0]);
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null); // recorte sem filtro
+  // Este componente só existe depois do toque, então já está no navegador.
+  const [canShare] = useState(() => !!navigator.canShare?.({ files: [new File([""], "treino.jpg", { type: "image/jpeg" })] }));
   const [result, setResult] = useState<{ file: File; url: string } | null>(null); // imagem final
 
   useEffect(() => {
@@ -147,6 +159,8 @@ function PhotoCamera({ summary, onClose }: { summary: SessionSummary; onClose: (
     }
   }
 
+  // Site não consegue abrir o Instagram direto com a foto (só app de loja): abre a janela de compartilhar
+  // do celular, e a pessoa escolhe o Instagram.
   async function share() {
     if (!result) return;
     try {
@@ -156,8 +170,6 @@ function PhotoCamera({ summary, onClose }: { summary: SessionSummary; onClose: (
       setError("Não foi possível compartilhar. Use o botão de salvar.");
     }
   }
-
-  const canShare = !!result && !!navigator.canShare?.({ files: [result.file] });
 
   return (
     <dialog
@@ -234,28 +246,37 @@ function PhotoCamera({ summary, onClose }: { summary: SessionSummary; onClose: (
         </div>
 
         {photo ? (
-          <div className="mx-auto flex w-full max-w-lg gap-2 px-3">
-            <button type="button" onClick={() => {
-                setError(null);
-                setPhoto(null);
-              }}
-              aria-label="Tirar outra foto" className={`${btnSecondaryCls} !h-12 shrink-0`}>
-              <RotateCcw aria-hidden className="size-5" /> Outra
-            </button>
-            {canShare && (
-              <button type="button" onClick={share} className={`${btnPrimaryCls} flex-1`}>
-                <Share2 aria-hidden className="size-5" /> Compartilhar
+          <div className="mx-auto w-full max-w-lg px-3">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setPhoto(null);
+                }}
+                aria-label="Tirar outra foto"
+                title="Tirar outra foto"
+                className={`${btnSecondaryCls} !h-12 shrink-0`}
+              >
+                <RotateCcw aria-hidden className="size-5" />
               </button>
-            )}
-            <a
-              href={result?.url}
-              download="treino.jpg"
-              aria-disabled={!result}
-              aria-label="Salvar a foto"
-              className={canShare ? `${btnSecondaryCls} !h-12 shrink-0` : `${btnPrimaryCls} flex-1 aria-disabled:opacity-50`}
-            >
-              <Download aria-hidden className="size-5" /> {!canShare && "Salvar foto"}
-            </a>
+              {canShare && (
+                <button type="button" onClick={share} disabled={!result} className={`${btnPrimaryCls} min-w-0 flex-1 whitespace-nowrap`}>
+                  <InstagramIcon /> Postar no Instagram
+                </button>
+              )}
+              <a
+                href={result?.url}
+                download="treino.jpg"
+                aria-disabled={!result}
+                aria-label="Salvar a foto"
+                title="Salvar a foto"
+                className={canShare ? `${btnSecondaryCls} !h-12 shrink-0` : `${btnPrimaryCls} flex-1 aria-disabled:opacity-50`}
+              >
+                <Download aria-hidden className="size-5" /> {!canShare && "Salvar foto"}
+              </a>
+            </div>
+            {canShare && <p className="mt-2 text-center text-xs text-white/70">Na janela que abrir, escolha o Instagram.</p>}
           </div>
         ) : (
           <div className="mx-auto grid w-full max-w-xs grid-cols-3 items-center justify-items-center">
