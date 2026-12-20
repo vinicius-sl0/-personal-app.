@@ -233,6 +233,7 @@ export default async function AlunoHome() {
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <GoalsCard
           goals={goalsRes.goals}
+          celebrateWeek={weekStart}
           emptyText={goalsRes.error ? "Não foi possível carregar as metas agora." : "Seu Personal ainda não definiu metas para você."}
         />
         <LoadProgress loads={overview.loads} />

@@ -202,6 +202,19 @@
   to { stroke-dashoffset: 0; }
 }
 
+/* Meta batida (components/training/goal-reached.tsx): a barra laranja vira verde da esquerda para a
+   direita e o círculo vira ✓. Sem data-goal (já comemorada, ou "reduzir movimento"), estado final. */
+[data-goal] .goal-fill { animation: none; }
+[data-goal] :is(.goal-ring, .goal-before) { display: block; }
+[data-goal="espera"] .goal-check { opacity: 0; }
+[data-goal="toca"] .goal-before { animation: goal-sweep 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+[data-goal="toca"] .goal-ring { animation: fade-out 150ms ease-out 250ms both; }
+[data-goal="toca"] .goal-check { animation: pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms both; }
+@keyframes goal-sweep {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+
 /* Janela (components/ui/modal.tsx): folha que sobe de baixo no celular, janela central a partir
    de 768px. Só CSS: @starting-style anima a abertura e allow-discrete anima o fechamento. Em
    navegador antigo abre e fecha sem animação. --kb = altura do teclado do celular. */
