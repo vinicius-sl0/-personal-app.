@@ -9,9 +9,9 @@ export const metadata = { title: "Minha frequência" };
 export default async function HistoricoPage({
   searchParams,
 }: {
-  searchParams: Promise<AttendanceParams & { concluido?: string }>;
+  searchParams: Promise<AttendanceParams>;
 }) {
-  const { concluido, ...query } = await searchParams;
+  const query = await searchParams;
   const supabase = await createClient();
 
   // A RLS só devolve o cadastro do próprio aluno.
@@ -21,12 +21,6 @@ export default async function HistoricoPage({
   return (
     <section className="space-y-4">
       <PageHeader title="Minha frequência" description={<>Dias combinados: {trainingDaysText(student.training_days)}</>} />
-
-      {concluido === "1" && (
-        <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 px-3 py-2 text-sm">
-          Check-out feito. Treino concluído, bom trabalho!
-        </p>
-      )}
 
       <AttendanceView
         studentId={student.id}

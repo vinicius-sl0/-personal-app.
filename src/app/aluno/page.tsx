@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InstallAppCard } from "@/components/pwa/install-app";
-import { ArrowRight, CheckCircle2, Dumbbell, MessageSquareText, MessagesSquare, Play } from "lucide-react";
+import { ArrowRight, Camera, CheckCircle2, Dumbbell, MessageSquareText, MessagesSquare, Play } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth";
 import { isMinor } from "@/lib/utils";
@@ -162,7 +162,11 @@ export default async function AlunoHome() {
                 <Link href={`/aluno/treinos/${next.id}/executar`} className={`${btnPrimaryCls} sm:!w-auto sm:px-6`}>
                   <Play aria-hidden className="size-4" /> Fazer check-in
                 </Link>
-              ) : null}
+              ) : (
+                <Link href={`/aluno/treinos/concluido/${doneToday.id}`} className={btnSecondaryCls}>
+                  <Camera aria-hidden className="size-4" /> Resumo e foto
+                </Link>
+              )}
               <Link href="/aluno/treinos" className={btnSecondaryCls}>
                 Ver ficha
               </Link>

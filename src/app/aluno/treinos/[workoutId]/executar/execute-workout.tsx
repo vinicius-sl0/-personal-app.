@@ -263,7 +263,7 @@ export default function ExecuteWorkout({
         return;
       }
       writeStored(workoutId, null);
-      router.push("/aluno/treinos/historico?concluido=1");
+      router.push(`/aluno/treinos/concluido/${sessionId}`);
     } catch (err) {
       console.error("finishSession falhou:", err);
       setFinishError("Falha de conexão ao fazer o check-out. Tente novamente.");
