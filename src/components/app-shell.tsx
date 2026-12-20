@@ -175,6 +175,7 @@ export default function AppShell({
   notificationsHref,
   banner,
   tabs,
+  photoTab,
   children,
 }: {
   items: NavItem[];
@@ -184,6 +185,7 @@ export default function AppShell({
   notificationsHref: string;
   banner?: React.ReactNode; // faixa fixa abaixo do topo (guia de primeiros passos)
   tabs?: (Omit<NavItem, "children"> & { suffix?: string })[]; // abas no rodapé do celular/tablet
+  photoTab?: boolean; // botão da câmera no centro das abas
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -268,7 +270,7 @@ export default function AppShell({
         </main>
       </div>
 
-      {showTabs && <TabBar homeHref={homeHref} tabs={tabs.map(({ icon, ...t }) => ({ ...t, Icon: ICONS[icon] }))} />}
+      {showTabs && <TabBar photo={photoTab} homeHref={homeHref} tabs={tabs.map(({ icon, ...t }) => ({ ...t, Icon: ICONS[icon] }))} />}
     </div>
   );
 }
