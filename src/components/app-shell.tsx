@@ -31,6 +31,7 @@ import { MessagesDot, NotificationBell } from "@/components/notification-badges"
 import { BrandMark } from "@/components/brand-mark";
 import { InstallAppMenuButton } from "@/components/pwa/install-app";
 import { SignOutButton } from "@/components/sign-out-button";
+import { TabBar } from "@/components/tab-bar";
 
 // Ícones por nome (o layout do servidor não pode passar componentes para cá).
 const ICONS = {
@@ -169,6 +170,7 @@ export default function AppShell({
   homeHref,
   notificationsHref,
   banner,
+  tabs,
   children,
 }: {
   items: NavItem[];
@@ -177,6 +179,7 @@ export default function AppShell({
   homeHref: string;
   notificationsHref: string;
   banner?: React.ReactNode; // faixa fixa abaixo do topo (guia de primeiros passos)
+  tabs?: Omit<NavItem, "count" | "children">[]; // abas no rodapé do celular/tablet
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -196,8 +199,11 @@ export default function AppShell({
 
   const sidebar = { items, userName, roleLabel, homeHref };
 
+  // Na execução do treino o rodapé já tem os botões do exercício, e um toque errado tiraria o aluno dali.
+  const showTabs = !!tabs && !pathname.endsWith("/executar");
+
   return (
-    <div className="min-h-dvh">
+    <div className={`min-h-dvh ${showTabs ? "[--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] lg:[--tabbar:0px]" : ""}`}>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-brand-contrast">
         Pular para o conteúdo
       </a>
@@ -248,7 +254,7 @@ export default function AppShell({
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className="pb-[var(--tabbar,0px)] lg:pl-64">
         {/* Computador: barra fina no topo com o sino. */}
         <div className="sticky top-0 z-20 hidden h-14 items-center justify-end gap-2 border-b border-line bg-surface/85 px-8 backdrop-blur lg:flex">
           <NotificationBell href={notificationsHref} />
@@ -258,6 +264,8 @@ export default function AppShell({
           {children}
         </main>
       </div>
+
+      {showTabs && <TabBar homeHref={homeHref} tabs={tabs.map(({ icon, ...t }) => ({ ...t, Icon: ICONS[icon] }))} />}
     </div>
   );
 }

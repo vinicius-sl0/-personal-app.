@@ -19,10 +19,20 @@ export default async function AlunoLayout({ children }: { children: React.ReactN
     { label: "Perfil", href: "/aluno/perfil", icon: "user" },
   ];
 
+  // Abas do rodapé no celular; o resto (Avaliação, Feedback, Perfil) continua no menu ☰.
+  const tabs: NavItem[] = [
+    { label: "Início", href: "/aluno", icon: "home" },
+    { label: "Treino", href: "/aluno/treinos", icon: "dumbbell" },
+    { label: "Alimentação", href: "/aluno/nutricao", icon: "nutrition" },
+    { label: "Evolução", href: "/aluno/evolucao", icon: "evolution" },
+    { label: "Chat", href: "/aluno/mensagens", icon: "messages", messagesDot: true },
+  ];
+
   return (
     <NotificationCountsProvider userId={profile.id} initial={counts}>
       <AppShell
         items={nav}
+        tabs={tabs}
         userName={profile.full_name}
         roleLabel="Aluno"
         homeHref="/aluno"
