@@ -55,7 +55,7 @@ export default async function PersonalLayout({ children }: { children: React.Rea
         roleLabel="Personal Trainer"
         homeHref="/personal"
         notificationsHref="/personal/notificacoes"
-        banner={onboarding && <OnboardingBar steps={onboarding} />}
+        banner={<OnboardingBar steps={onboarding} />}
       >
         {children}
       </AppShell>
