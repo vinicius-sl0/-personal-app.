@@ -221,6 +221,7 @@
 .sheet {
   --kb: 0px;
   margin: auto auto var(--kb);
+  padding-bottom: max(0px, env(safe-area-inset-bottom) - var(--kb)); /* indicador de início do iPhone */
   width: 100%;
   max-width: 100%;
   max-height: calc(92dvh - var(--kb));
@@ -248,6 +249,7 @@
 @media (min-width: 768px) {
   .sheet {
     margin: auto;
+    padding-bottom: 0;
     width: calc(100% - 2rem);
     max-width: var(--sheet-w, 32rem);
     max-height: 86dvh;
@@ -278,6 +280,8 @@ body {
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.55;
+  /* iPhone deitado: o conteúdo não entra embaixo da câmera (viewportFit "cover" no layout.tsx). */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 /* Títulos em Saira (fonte da marca). Fica na camada "base" para as classes do Tailwind

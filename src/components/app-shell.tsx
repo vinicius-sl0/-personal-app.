@@ -64,6 +64,10 @@ export type NavItem = {
   children?: NavItem[];
 };
 
+// Telas sem as abas do rodapé: execução do treino e editor de ficha já têm botões ali, e um toque
+// errado tiraria a pessoa do treino ou perderia o que ainda não foi salvo.
+const NO_TABS = /\/executar$|^\/personal\/alunos\/[^/]+\/treinos\/[^/]+$/;
+
 // O item ativo é o de endereço mais longo que combina com a página atual.
 function activeHref(pathname: string, items: NavItem[]) {
   const all = items.flatMap((i) => [i, ...(i.children ?? [])]).map((i) => i.href);
@@ -148,7 +152,7 @@ function SidebarContent({
         <NavList items={items} onNavigate={onNavigate} />
       </div>
 
-      <div className="border-t border-line p-3">
+      <div className="border-t border-line px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <InstallAppMenuButton />
         <div className="flex items-center gap-3 rounded-xl px-2 py-2">
           <Avatar name={userName} size="sm" />
@@ -179,7 +183,7 @@ export default function AppShell({
   homeHref: string;
   notificationsHref: string;
   banner?: React.ReactNode; // faixa fixa abaixo do topo (guia de primeiros passos)
-  tabs?: Omit<NavItem, "count" | "children">[]; // abas no rodapé do celular/tablet
+  tabs?: (Omit<NavItem, "children"> & { suffix?: string })[]; // abas no rodapé do celular/tablet
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -199,8 +203,7 @@ export default function AppShell({
 
   const sidebar = { items, userName, roleLabel, homeHref };
 
-  // Na execução do treino o rodapé já tem os botões do exercício, e um toque errado tiraria o aluno dali.
-  const showTabs = !!tabs && !pathname.endsWith("/executar");
+  const showTabs = !!tabs && !NO_TABS.test(pathname);
 
   return (
     <div className={`min-h-dvh ${showTabs ? "[--tabbar:calc(3.5rem+env(safe-area-inset-bottom))] lg:[--tabbar:0px]" : ""}`}>

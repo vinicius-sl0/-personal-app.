@@ -35,7 +35,8 @@ export default async function MensagensAlunoPersonalPage({
     : [null, null];
 
   return (
-    <section className="space-y-4">
+    // --chat-extra: altura do link "Todas as conversas", que a tela do aluno não tem.
+    <section className="space-y-4 [--chat-extra:2.5rem]">
       <Link href="/personal/mensagens" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
         <ArrowLeft aria-hidden className="size-4" /> Todas as conversas
       </Link>

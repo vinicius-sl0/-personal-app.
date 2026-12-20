@@ -47,10 +47,20 @@ export default async function PersonalLayout({ children }: { children: React.Rea
     { label: "Configurações", href: "/personal/configuracoes", icon: "settings" },
   ];
 
+  // Abas do rodapé no celular; o resto continua no menu ☰.
+  const tabs: React.ComponentProps<typeof AppShell>["tabs"] = [
+    { label: "Dashboard", href: "/personal", icon: "dashboard" },
+    { label: "Alunos", href: "/personal/alunos", icon: "users" },
+    { label: "Treinos", href: "/personal/treinos", icon: "dumbbell" },
+    { label: "Feedback", href: "/personal/feedback", icon: "feedback", count: pendingFeedbacks ?? 0, suffix: "/feedback" },
+    { label: "Chat", href: "/personal/mensagens", icon: "messages", messagesDot: true, suffix: "/mensagens" },
+  ];
+
   return (
     <NotificationCountsProvider userId={profile.id} initial={counts}>
       <AppShell
         items={nav}
+        tabs={tabs}
         userName={profile.full_name}
         roleLabel="Personal Trainer"
         homeHref="/personal"

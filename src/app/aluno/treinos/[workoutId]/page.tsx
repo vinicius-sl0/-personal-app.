@@ -142,7 +142,7 @@ export default async function TreinoDetalhePage({
         })}
       </ol>
 
-      <div className="fixed inset-x-0 bottom-[var(--tabbar,0px)] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-[var(--tabbar,0px)] z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:left-64 lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-2xl">
           <Link href={`/aluno/treinos/${workoutId}/executar`} className={btnPrimaryCls}>
             <Play aria-hidden className="size-5" /> Fazer check-in e começar

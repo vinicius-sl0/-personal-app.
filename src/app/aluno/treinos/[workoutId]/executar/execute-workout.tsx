@@ -530,7 +530,7 @@ export default function ExecuteWorkout({
       </section>
 
       {/* Barra fixa de ações */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-2xl gap-2">
           <button type="button" onClick={goPrev} disabled={current === 0} aria-label="Exercício anterior" className={`${btnSecondaryCls} !h-12 w-14 shrink-0 px-0`}>
             <ChevronLeft aria-hidden className="size-5" />

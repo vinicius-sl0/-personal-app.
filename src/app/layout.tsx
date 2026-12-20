@@ -35,6 +35,9 @@ export const metadata: Metadata = {
 
 // Cor da barra do navegador/sistema, acompanhando o tema do aparelho (tokens --surface).
 export const viewport: Viewport = {
+  // Sem "cover" o iPhone informa 0 em env(safe-area-inset-*) e o rodapé fica sob o indicador de início.
+  // Tudo que fica preso embaixo da tela precisa somar env(safe-area-inset-bottom).
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f6f6f7" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0b" },

@@ -294,7 +294,7 @@ export default function PlanEditor({
       )}
 
       {/* Barra de ações fixa */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
           <p className="hidden flex-1 text-xs text-muted sm:block">Publicar encerra a ficha ativa anterior do aluno e avisa ele.</p>
           <form action={submit(draftFormAction)}>

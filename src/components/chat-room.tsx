@@ -345,7 +345,7 @@ export default function ChatRoom({
   };
 
   return (
-    <div className="flex h-[calc(100dvh-max(15rem,11.5rem+var(--tabbar,0px)))] min-h-96 flex-col overflow-hidden rounded-2xl border border-line bg-card lg:h-[calc(100dvh-16rem)]">
+    <div className="flex h-[calc(100dvh-max(15rem,11.5rem+var(--chat-extra,0px)+var(--tabbar,0px)))] min-h-96 flex-col overflow-hidden rounded-2xl border border-line bg-card lg:h-[calc(100dvh-16rem)]">
       {live === "falhou" && (
         <div className="flex items-center justify-between gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-800 dark:text-amber-200">
           <span>Sem atualização automática no momento. Mensagens novas podem demorar a aparecer.</span>

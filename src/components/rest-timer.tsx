@@ -48,7 +48,7 @@ export default function RestTimer({
   const frac = total > 0 ? Math.max(left, 0) / total : 0;
 
   return (
-    <div role="timer" aria-live="polite" className="fixed inset-x-0 bottom-24 z-40 px-4 lg:left-64">
+    <div role="timer" aria-live="polite" className="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 px-4 lg:left-64">
       <div className="theme-dark mx-auto flex max-w-md animate-slide-up items-center gap-4 rounded-3xl border border-line-strong bg-card p-4 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.8)]">
         <div className="relative grid size-16 shrink-0 place-items-center">
           <svg aria-hidden viewBox="0 0 64 64" className="absolute inset-0 -rotate-90">
