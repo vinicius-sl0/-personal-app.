@@ -18,7 +18,7 @@ export type Tab = {
 
 // Abas fixas no rodapé (celular/tablet). Sem animação de movimento de propósito: é tocada o dia todo.
 // A altura vem de --tabbar, definida no app-shell: quem fica preso ao rodapé usa a mesma variável.
-// `photo`: botão da câmera no centro (aluno).
+// `photo`: botão da câmera no centro.
 export function TabBar({ tabs, homeHref, photo = false }: { tabs: Tab[]; homeHref: string; photo?: boolean }) {
   const pathname = usePathname();
   // O Início só acende na própria página: todos os endereços começam com ele.

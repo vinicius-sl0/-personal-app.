@@ -1,6 +1,6 @@
 import { BRAND } from "@/lib/brand";
 
-// Frases da foto do botão central (aluno). A primeira é a que abre; "Trocar frase" passa para a próxima.
+// Frases da foto do botão central das abas. A primeira é a que abre; "Trocar frase" passa para a próxima.
 // Para mudar, é só editar esta lista. Frases curtas: cabem até 3 linhas.
 export const PHOTO_PHRASES: string[] = [
   ...(BRAND.motto ? [BRAND.motto] : []),

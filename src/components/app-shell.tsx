@@ -185,7 +185,7 @@ export default function AppShell({
   notificationsHref: string;
   banner?: React.ReactNode; // faixa fixa abaixo do topo (guia de primeiros passos)
   tabs?: (Omit<NavItem, "children"> & { suffix?: string })[]; // abas no rodapé do celular/tablet
-  photoTab?: boolean; // botão da câmera no centro das abas
+  photoTab?: boolean; // botão da câmera no centro das abas (número par de abas)
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
